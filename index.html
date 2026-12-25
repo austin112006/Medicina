@@ -369,6 +369,9 @@ html{-webkit-tap-highlight-color:transparent}
 [data-t=contraste] .escala i{opacity:.55}[data-t=contraste] .escala i.on{opacity:1}
 ::placeholder{color:var(--tinta2);opacity:1}
 #g-crit:not(:empty){margin-bottom:16px}
+
+.rosa{display:block;width:100%;max-width:260px;margin:0 auto 14px}
+.detalle{margin:0 0 14px;padding:12px 14px;border-radius:8px;background:var(--fondo);max-width:68ch}
 </style>
 </head>
 <body>
@@ -718,7 +721,58 @@ const T=[
  calc(v){const e=2*v.na+v.glu/18,s=Math.round(e);return{v:s,u:'mOsm/kg',n:s>320?3:s>300?2:s>295||s<275?1:0,t:s>300?'Hipertonicidad':s>295?'Levemente elevada':s<275?'Hipotonicidad':'Normal',
   x:s>300&&v.glu>=600?'Cumple los criterios de glucosa y osmolaridad del estado hiperosmolar. Faltan pH, bicarbonato y cetonas.':s>320?'Suele acompañarse de alteración de conciencia.':s>300?'Busca déficit de agua o hiperglicemia.':s<275?'El agua entra a las células: riesgo de edema cerebral.':'Referencia: 275 a 295 mOsm/kg.',l:[['Aporte del sodio (2 × Na)',r(2*v.na)],['Aporte de la glucosa',r(v.glu/18,1)]]}},
  notas:['Estado hiperosmolar hiperglicémico, consenso de 2024: glucosa de 600 mg/dL o más y osmolaridad efectiva mayor de 300, o total mayor de 320. Antes el corte de la efectiva era 320.','Si hay alteración de conciencia con menos de 320, busca otra causa.','Usa el sodio medido, no el corregido.'],
- ref:'Umpierrez GE et al. Consenso de crisis hiperglicémicas en adultos. Diabetes Care 2024;47:1257-1275.'}
+ ref:'Umpierrez GE et al. Consenso de crisis hiperglicémicas en adultos. Diabetes Care 2024;47:1257-1275.'},
+{id:'parkland',n:'Parkland: líquidos en quemaduras',c:'Urgencias',d:'Primeras 24 horas, con 2, 3 o 4 mL',k:'quemadura quemado quemados brooke scq superficie corporal quemada regla de los 9 nueves lactato ringer reanimacion',
+ items:[{id:'pac',q:'Paciente',sinPts:1,o:[['A','Adulto'],['N','Niño o niña']]},
+ {id:'fa',q:'Volumen por kg y por % quemado',sinPts:1,o:[[2,'2 mL: adulto con quemadura térmica (ABA, ATLS)'],[3,'3 mL: niño o niña (ATLS)'],[4,'4 mL: Parkland original, o quemadura eléctrica']]},
+ {id:'p',q:'Peso',u:'kg',min:1,max:300},{id:'scq',q:'Superficie quemada',u:'%',min:1,max:100,h:'Solo segundo y tercer grado. La palma del paciente con sus dedos es cerca de 1%.'},
+ {id:'h',q:'Horas desde la quemadura',u:'h',min:0,max:24,h:'Desde la lesión, no desde que llegó.'},{id:'ya',q:'Líquidos ya pasados',u:'mL',min:0,max:40000,opc:1,h:'Lo recibido desde la quemadura, por ejemplo en la ambulancia.'}],
+ calc(v){const N=v.pac=='N',tot=v.fa*v.p*v.scq,m=tot/2,ya=v.ya||0,e=x=>String(Math.round(x)).replace(/\B(?=(\d{3})+$)/g,' '),l=[['Primeras 8 horas (la mitad)',e(m)+' mL'],['Siguientes 16 horas (la otra mitad)',e(m)+' mL']];
+  const corte=N?10:20,bajo=v.scq<corte;let t,x,n=bajo?1:2;
+  if(v.h<8){const q=Math.max(m-ya,0),f=8-v.h,ri=q/f;t=q?`${e(ri)} mL/h por ${r(f,f%1?1:0)} ${f==1?'hora':'horas'}`:'Ya recibió la primera mitad';x=q?`Luego ${e(m/16)} mL/h por 16 horas.`:'No sigas al mismo ritmo: ajusta según la diuresis.';
+    if(ri>m/4){n=3;t='Va atrasado: no repongas de golpe';x='Define el ritmo con el equipo a cargo y ajusta cada hora según la diuresis.';l.push(['Ritmo base de las primeras 8 h',e(m/8)+' mL/h'],['Para ponerse al día harían falta',e(ri)+' mL/h'])}}
+  else{const q=Math.max(tot-Math.max(ya,0),0),f=24-v.h;t=f>0?`${e(m/16)} mL/h de base`:'Terminaron las 24 horas';x=f>0?'Ya pasaron las primeras 8 horas. No repongas de golpe lo atrasado: defínelo con el equipo según la diuresis.':'Sigue según diuresis y estado clínico.';n=f>0?3:1;if(v.ya!=null)l.push(['Falta del total calculado',e(q)+' mL'])}
+  if(bajo)x+=` Con menos de ${corte}% muchas guías no usan reanimación formal.`;
+  const di=v.fa==4?'Si es eléctrica: '+(N?'1 a 1,5 mL/kg/h':'75 a 100 mL/h'):null;
+  l.push(['Meta de diuresis',N?(v.p<30?`1 mL/kg/h: ${e(v.p)} mL/h`:'0,5 a 1 mL/kg/h'):`0,5 mL/kg/h: ${e(.5*v.p)} mL/h`]);if(di)l.push(['Meta con orina oscura',di.replace('Si es eléctrica: ','')]);
+  if(N&&v.p<30){const p=v.p,h=p<=10?4*p:p<=20?40+2*(p-10):60+(p-20);l.push(['Sumar mantenimiento con dextrosa',e(h)+' mL/h'])}
+  if(!N&&v.fa==3||N&&v.fa==2)l.push(['Atención',N?'En niños se suele usar 3 mL':'En adultos se suele usar 2 mL']);
+  return{v:e(tot),u:'mL en 24 h',n,t,x,l}},
+ notas:['Es solo el punto de partida. Lo que manda es la diuresis de cada hora: sube o baja el ritmo según la meta.','El límite de 8 horas se cuenta desde la quemadura.','La guía de la ABA de 2023 recomienda iniciar en adultos con 2 mL y no con 4, para evitar exceso de líquidos y edema.','En quemadura eléctrica de alto voltaje la piel subestima el daño. Se suele iniciar con 4 mL, aunque algunos centros usan 3: sigue el protocolo de tu hospital.','No cuentes el primer grado (solo enrojecimiento).'],
+ ref:'Baxter CR, Shires T. Ann N Y Acad Sci 1968;150:874-894. Cartotto R et al. Guía ABA. J Burn Care Res 2024;45:565-589. ATLS, 10.ª edición.'},
+{id:'eje',n:'Eje cardíaco en grados',c:'Cardiología',d:'Con el QRS en DI y aVF',k:'eje electrico qrs ecg electrocardiograma desviacion izquierda derecha hexaxial grados',
+ items:[{id:'r1',q:'DI: altura de la R',u:'mm',min:0,max:50,h:'Lo que sube desde la línea de base. Si no hay, escribe 0.'},{id:'s1',q:'DI: profundidad de Q o S',u:'mm',min:0,max:50,h:'La onda más profunda, en número positivo.'},{id:'rf',q:'aVF: altura de la R',u:'mm',min:0,max:50},{id:'sf',q:'aVF: profundidad de Q o S',u:'mm',min:0,max:50}],
+ calc(v){const a=v.r1-v.s1,f=v.rf-v.sf;if(!a&&!f)return{e:'DI y aVF dan 0: el eje es indeterminado con estas derivaciones.'};
+  const g=Math.round(Math.atan2(2*f,Math.sqrt(3)*a)*180/Math.PI),G=g==-180?180:g,s=x=>(x>0?'+':x<0?'−':'')+coma(Math.abs(Math.round(x*10)/10));
+  const e=G>=-30&&G<=90?[0,'Normal','Entre −30 y +90°.']:G<-30&&G>=-90?[1,'Desviado a la izquierda','Piensa en hemibloqueo anterior izquierdo, infarto inferior o preexcitación.']:G>90?[1,'Desviado a la derecha','Piensa en hipertrofia del ventrículo derecho, TEP, EPOC, hemibloqueo posterior o infarto lateral.']:[3,'Eje extremo','Revisa primero que los electrodos estén bien puestos. También ocurre en taquicardia ventricular e hiperkalemia.'];
+  const p=(d,R)=>{const z=d*Math.PI/180;return[(110+R*Math.cos(z)).toFixed(1),(110+R*Math.sin(z)).toFixed(1)]},arco=(x,y,c)=>`<path d="M110 110L${p(x,78)}A78 78 0 ${y-x>180?1:0} 1 ${p(y,78)}Z" fill="var(--${c})" opacity=".2"/>`,q=p(G,72);
+  const D=[[0,'DI'],[60,'DII'],[90,'aVF'],[120,'DIII'],[-150,'aVR'],[-30,'aVL']];
+  return{v:s(G)+'°',u:'',n:e[0],t:e[1],x:'Normal: −30 a +90°.',d:e[0]?e[2]:'',l:[['QRS neto en DI',s(a)+' mm'],['QRS neto en aVF',s(f)+' mm']],
+   g:`<svg class="rosa" viewBox="0 0 220 220" role="img" aria-label="Eje a ${G} grados: ${e[1]}">${arco(-30,90,'n0')}${arco(-90,-30,'n1')}${arco(90,180,'n1')}${arco(180,270,'n3')}<circle cx="110" cy="110" r="78" fill="none" stroke="var(--tinta2)"/>${D.map(([d,n])=>{const a=p(d,78),b=p(d+180,78),t=p(d,96);return`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--tinta2)" stroke-width=".8"/><text x="${t[0]}" y="${+t[1]+5}" text-anchor="middle" font-size="14" fill="var(--tinta)">${n}</text>`}).join('')}<line x1="110" y1="110" x2="${q[0]}" y2="${q[1]}" stroke="var(--azul)" stroke-width="5" stroke-linecap="round"/><circle cx="${q[0]}" cy="${q[1]}" r="6" fill="var(--azul)"/><circle cx="110" cy="110" r="4" fill="var(--tinta)"/></svg>`}},
+ notas:['Usa las dos derivaciones del mismo ECG y con la misma calibración (10 mm/mV).','Si el QRS es casi plano en ambas, el resultado no es confiable.','En recién nacidos el eje normal está a la derecha y se acerca al del adulto con los meses.'],
+ ref:'Surawicz B et al. AHA/ACCF/HRS. Circulation 2009;119:e235-e240.'},
+{id:'audicion',n:'Weber, Rinne y Bing',c:'Neurología',d:'Hipoacusia conductiva o neurosensorial',k:'audicion oido diapason hipoacusia sordera viii par craneal vestibulococlear neurosensorial conductiva otorrino',
+ items:[{id:'w',q:'Weber: ¿dónde lo oye más?',sinPts:1,o:[['C','Al centro, igual en ambos'],['D','Oído derecho'],['I','Oído izquierdo']]},
+ {id:'rd',q:'Rinne, oído derecho',sinPts:1,o:[['+','Positivo: oye mejor por aire'],['-','Negativo: oye igual o mejor por hueso']]},{id:'ri',q:'Rinne, oído izquierdo',sinPts:1,o:[['+','Positivo: oye mejor por aire'],['-','Negativo: oye igual o mejor por hueso']]},
+ {id:'bd',q:'Bing, oído derecho',sinPts:1,ini:0,o:[['x','No la hice'],['+','Positivo: suena más fuerte al tapar'],['-','Negativo: no cambia al tapar']]},{id:'bi',q:'Bing, oído izquierdo',sinPts:1,ini:0,o:[['x','No la hice'],['+','Positivo: suena más fuerte al tapar'],['-','Negativo: no cambia al tapar']]}],
+ calc(v){const N={D:'derecho',I:'izquierdo'},otro=x=>x=='D'?'I':'D',R={D:v.rd,I:v.ri},B={D:v.bd,I:v.bi},ur=' Si empezó hace menos de 3 días, es una urgencia: necesita audiometría y otorrino pronto.';
+  let n=1,t,x,E={D:'normal',I:'normal'};const neg=['D','I'].filter(o=>R[o]=='-');
+  if(v.w=='C'){
+    if(!neg.length){n=0;t='Sin asimetría';x='Audición normal, o pérdida neurosensorial igual en ambos oídos. Si refiere hipoacusia, pide audiometría.';E={D:'aire',I:'aire'}}
+    else if(neg.length==2){t='Conductiva en ambos oídos';x='Pérdida similar en los dos. Mira ambos conductos: cerumen, otitis media, otosclerosis.';E={D:'cond',I:'cond'}}
+    else{t='Resultado no concluyente';x=`El Rinne sugiere pérdida conductiva en el oído ${N[neg[0]]}, pero el Weber debería irse a ese lado. Puede haber pérdida mixta o un error: repite.`;E[neg[0]]='cond'}
+  }else{const a=v.w,b=otro(a);
+    if(!neg.length){n=2;t=`Neurosensorial, oído ${N[b]}`;x='El sonido se va al oído sano.'+ur;E={D:'aire',I:'aire'};
+      if(B[a]=='-'){n=1;t='Resultado mixto entre pruebas';x=`El Bing negativo sugiere una conductiva leve en el oído ${N[a]}, que el Rinne puede no detectar. La otra opción es neurosensorial en el ${N[b]}. Haz otoscopia y audiometría.`}}
+    else if(neg.length==2){t=`Conductiva en ambos, mayor en el ${N[a]}`;x=`También puede ser conductiva en el ${N[a]} con pérdida neurosensorial profunda en el ${N[b]}. Pide audiometría.`;E={D:'cond',I:'cond'}}
+    else if(neg[0]==a){t=`Conductiva, oído ${N[a]}`;x='El sonido se va al oído enfermo. Busca cerumen, otitis media, perforación u otosclerosis.';E[a]='cond';E[b]='aire'}
+    else{n=2;t=`Probable neurosensorial grave, oído ${N[b]}`;x=`Rinne falso negativo: el oído ${N[b]} no oye, y el hueso lleva el sonido al otro lado.`+ur;E[a]='aire';E[b]='falso';
+      if(B[b]=='-')x=`Puede ser neurosensorial grave con Rinne falso negativo, o una pérdida mixta en el oído ${N[b]}.`+ur}}
+  const l=['D','I'].map(o=>[`Oído ${N[o]}`,`Rinne ${R[o]=='+'?'positivo':'negativo'}${B[o]!='x'?', Bing '+(B[o]=='+'?'positivo':'negativo'):''}`]);
+  const raro=['D','I'].filter(o=>B[o]=='-'&&E[o]=='aire'||B[o]=='+'&&E[o]=='cond');if(raro.length&&!/mixto entre/.test(t))l.push(['Bing no concuerda en',raro.map(o=>'oído '+N[o]).join(' y ')+': repite']);
+  l.unshift(['Weber',v.w=='C'?'al centro':'oído '+N[v.w]]);return{v:'',n,t,x:n==2?'Si empezó hace menos de 3 días, es urgencia.':'',d:x,l}},
+ notas:['Usa diapasón de 512 Hz, en un cuarto silencioso. El de 128 Hz es para vibración.','Weber: diapasón en la frente o el vértex. Pregunta dónde lo oye más.','Rinne: primero en la mastoides, luego a 1 o 2 cm del conducto. Pregunta dónde suena más, o si aún lo oye al pasarlo al aire.','Bing: diapasón en la mastoides mientras tapas y destapas el conducto con el dedo.','Haz otoscopia antes: el cerumen es una causa frecuente. Estas pruebas orientan; no reemplazan la audiometría.'],
+ ref:'StatPearls: Weber Test y Rinne Test. Chandrasekhar SS et al. Hipoacusia súbita. Otolaryngol Head Neck Surg 2019;161:S1-S45.'}
 ];
 
 /* Textos de estudio: i = puntos de corte (solo si la escala no los trae en "bandas"), f = fórmula, w = por qué */
@@ -753,6 +807,9 @@ winter:{i:[['Dentro del rango','Compensación adecuada'],['PaCO₂ mayor','Acido
 nacorr:{i:[['Menos de 135','Hiponatremia verdadera'],['135 a 145','Hiponatremia por dilución, explicada por la glucosa'],['Más de 145','Déficit importante de agua']],f:'Na + 1,6 × (glucosa − 100) / 100\nCon factor de Hillier: 2,4',w:'Sin insulina la glucosa se queda fuera de la célula y arrastra agua por ósmosis. Ese agua diluye el sodio, que volverá a subir al corregir la glucosa.'},
 cacorr:{i:[['Menos de 8,5','Bajo'],['8,5 a 10,5','Normal'],['Más de 10,5','Alto'],['14 o más','Hipercalcemia grave']],f:'Ca + 0,8 × (4 − albúmina)',w:'Cerca de 40% del calcio viaja unido a albúmina, pero solo el ionizado actúa. Si baja la albúmina, baja el calcio total sin que cambie el ionizado. La alcalosis hace lo contrario: baja el ionizado con total normal.'},
 osm:{i:[['275 a 295','Normal'],['320 o más','Compatible con estado hiperosmolar si la glucosa es alta'],['Brecha osmolar > 10','Osmoles no medidos: alcoholes']],f:'2 × Na + glucosa / 18 + BUN / 2,8\nEfectiva: 2 × Na + glucosa / 18\nBrecha: medida − calculada',w:'El sodio se multiplica por 2 para contar sus aniones. La urea cruza membranas y no mueve agua, por eso no entra en la efectiva.'},
+parkland:{i:[['2 mL','Adulto con quemadura térmica (Brooke modificada)'],['3 mL','Niño o niña'],['4 mL','Parkland original, o quemadura eléctrica'],['Regla de los 9, adulto','Cabeza 9, cada brazo 9, tórax y abdomen 18, espalda 18, cada pierna 18, genitales 1'],['Regla de los 9, lactante','Cabeza 18, cada brazo 9, tronco anterior 18, posterior 18, cada pierna 14'],['Diuresis baja','Sube el ritmo y busca otra causa'],['Diuresis sobre la meta','Baja el ritmo: el exceso causa edema y síndrome compartimental']],f:'mL en 24 h = factor (2, 3 o 4) × peso × % quemado\nMitad en las primeras 8 h desde la quemadura\nMitad en las siguientes 16 h',w:'La quemadura libera mediadores que abren los capilares, y el plasma se escapa al intersticio. La fuga es mayor en las primeras 8 a 12 horas, por eso se da la mitad del volumen al inicio. Se usa lactato de Ringer porque se parece al plasma y evita la acidosis hiperclorémica de la solución salina.'},
+eje:{i:[['−30 a +90°','Normal'],['−30 a −90°','Desviado a la izquierda'],['+90 a 180°','Desviado a la derecha'],['−90 a 180°','Extremo'],['Atajo','DI y aVF positivas: normal. DI positiva y aVF negativa: mira DII']],f:'QRS neto = altura de R − profundidad de Q o S\nEje = arcotangente de (2 × aVF) / (√3 × DI)',w:'DI mira el corazón a 0° y aVF a +90°, así que juntas dan las dos coordenadas del vector. Las derivaciones aumentadas registran menos voltaje que las bipolares: por eso aVF se corrige con 2/√3. El eje se acerca a la masa que más se despolariza y se aleja del infarto.'},
+audicion:{i:[['Normal','Weber al centro, Rinne positivo en ambos, Bing positivo'],['Conductiva','Weber al oído enfermo, Rinne negativo, Bing negativo'],['Neurosensorial','Weber al oído sano, Rinne positivo, Bing positivo'],['Neurosensorial grave','Weber al oído sano, Rinne falso negativo']],f:'Weber compara los dos oídos por vía ósea\nRinne compara aire y hueso en un oído\nBing compara hueso con el conducto abierto y tapado',w:'El sonido por aire necesita conducto, tímpano y huesecillos; el del hueso llega directo a la cóclea. Si falla la conducción, el hueso gana y el ruido ambiental deja de enmascarar, por eso el Weber se va al lado enfermo. Tapar el conducto atrapa los sonidos graves y los hace sonar más fuerte (efecto de oclusión). Con una pérdida conductiva ese efecto ya está presente, y el Bing no cambia.'},
 osmef:{i:[['275 a 295','Normal'],['Más de 300','Criterio de estado hiperosmolar, si la glucosa es de 600 o más'],['Más de 320','Suele haber alteración de conciencia'],['Menos de 275','Hipotonicidad']],f:'2 × Na + glucosa / 18\nCon glucosa en mmol/L: 2 × Na + glucosa',w:'Solo cuentan los osmoles que no cruzan la membrana con libertad, porque son los que mueven agua. La urea entra y sale de la célula, así que sube la osmolaridad total pero no la efectiva. Por eso un paciente urémico puede tener osmolaridad alta sin deshidratación celular.'},
 agua:{i:[['Más de 145','Hipernatremia'],['160 o más','Grave']],f:'Agua corporal total = peso × factor\nHombre 0,6; mujer 0,5; mayores 0,5 y 0,45; niños 0,6\nDéficit = agua total × (Na / 140 − 1)',w:'La hipernatremia casi siempre es falta de agua, no exceso de sal. El cerebro se adapta en días acumulando osmoles; si se corrige rápido, el agua entra a la neurona y causa edema.'},
 fena:{i:[['Menos de 1%','Prerrenal'],['1 a 2%','Indeterminada'],['Más de 2%','Necrosis tubular aguda']],f:'(Na orina × Cr sérica) / (Na sérico × Cr orina) × 100',w:'Con poco flujo, la aldosterona y la angiotensina II hacen que un túbulo sano retenga casi todo el sodio. Si el túbulo está dañado, el sodio se pierde.'},
@@ -995,13 +1052,13 @@ function herramienta(t){
     if(R.e)return msg('Revisa los valores',R.e);
     if(soloCasillas&&!tocado){res.innerHTML='<div class="lec" style="--c:var(--nx)"><b>Marca lo que esté presente</b><span>El resultado aparece al marcar.</span></div><button class="copiar" type="button">Ninguno presente</button>';$('.copiar',res).onclick=()=>{tocado=true;previos[t.id]={};act()};return}
     const max=t.rango?t.rango[1]:null;
-    res.innerHTML=`<div class="val">${coma(R.v)}<small>${R.u||(max!=null?'de '+coma(max):'')}</small></div><div class="lec" style="--c:var(--n${R.n})"><b>${coma(R.t)}</b><span>${coma(R.x||'')}</span></div><button class="copiar" type="button">Copiar</button>`;
-    if(R.l?.length)det.innerHTML=dl(R.l);
+    res.innerHTML=`${R.v===''?'':`<div class="val">${coma(R.v)}<small>${R.u||(max!=null?'de '+coma(max):'')}</small></div>`}<div class="lec" style="--c:var(--n${R.n})"><b>${coma(R.t)}</b><span>${coma(R.x||'')}</span></div><button class="copiar" type="button">Copiar</button>`;
+    det.innerHTML=(R.d?`<p class="detalle">${coma(R.d)}</p>`:'')+(R.g||'')+(R.l?.length?dl(R.l):'');
     if(t.rango&&t.bandas){const[a,z]=t.rango,tot=z-a+1;let ini=a,on=false;
       es.innerHTML=t.bandas.map(b=>{const w=b[0]-ini+1,act=!on&&R.v<=b[0];if(act)on=true;ini=b[0]+1;return`<i class="${act?'on':''}" style="flex:${Math.max(w,.5)};background:var(--n${b[1]})"></i>`}).join('')+`<u style="left:${(R.v-a+.5)/tot*100}%"></u>`;es.hidden=false}
     $('.copiar',vista).onclick=e=>{
       const part=t.items.map(i=>i.o?`${i.q}: ${i.o[c[i.id]][1]}`:i.p!=null?(c[i.id]?i.q:null):c[i.id]?`${i.q}: ${i.fecha?c[i.id].split('-').reverse().join('/'):coma(c[i.id])} ${unidad(i.un)?.[0]||i.u||''}`.trim():null).filter(Boolean);
-      copia(e.target,`${t.n}: ${coma(R.v)}${R.u?' '+R.u:max!=null?'/'+coma(max):''}. ${coma(R.t)}.\n${part.join('; ')}.`)}};
+      copia(e.target,`${t.n}: ${R.v===''?'':`${coma(R.v)}${R.u?' '+R.u:max!=null?'/'+coma(max):''}. `}${coma(R.t)}.\n${part.join('; ')}.`)}};
   const guardaPrevio=()=>{tocado=true;const o=previos[t.id]={};for(const i of t.items){const e=f.elements[i.id];o[i.id]=i.p!=null?e.checked:e.value===''?null:e.value}};
   f.oninput=e=>{if(e.target.dataset.uk)return;guardaPrevio();act()};
   f.querySelectorAll('button[data-uk]').forEach(b=>b.onclick=()=>{cambiaUnidad(b.dataset.uk,+b.dataset.j,f);act()});f.querySelectorAll('select[data-uk]').forEach(s=>s.onchange=()=>{cambiaUnidad(s.dataset.uk,+s.value,f);act()});
@@ -1598,7 +1655,7 @@ function vistaECG(){
   ${sec(2,'Regularidad',rad('rit','Distancia entre las R',[['r','Regular'],['p','Irregular con un patrón o latidos prematuros'],['i','Irregular sin ningún patrón']]))}
   ${sec(3,'Onda P',rad('p','¿Qué relación hay entre P y QRS?',ECGP))}
   ${sec(4,'Intervalos',`<p class="ay">Un cuadro pequeño son 40 ms y uno grande 200 ms, a 25 mm/s.</p><div class="tres3">${num('pr','PR','ms','120 a 200')}${num('qrs','QRS','ms','Menos de 120')}${num('qt','QT','ms','Medir en DII o V5')}</div>${rad('sx','Sexo, para el QTc y el ST',[['F','Mujer'],['M','Hombre']],1)}${rad('rama','El QRS es ancho. ¿Qué forma tiene?',[['d','rSR′ en V1 y S ancha en DI y V6: rama derecha'],['i','QS o rS en V1 y R ancha, sin Q, en V6: rama izquierda'],['x','Ninguna de las dos']])}`)}
-  ${sec(5,'Eje',rad('d1','QRS en DI',[['+','Positivo'],['-','Negativo']],1)+rad('avf','QRS en aVF',[['+','Positivo'],['-','Negativo']],1)+rad('d2','QRS en DII, para definir el eje',[['+','Positivo'],['-','Negativo']],1))}
+  ${sec(5,'Eje',rad('d1','QRS en DI',[['+','Positivo'],['-','Negativo']],1)+rad('avf','QRS en aVF',[['+','Positivo'],['-','Negativo']],1)+rad('d2','QRS en DII, para definir el eje',[['+','Positivo'],['-','Negativo']],1)+'<a class="practica-l" href="#eje" style="margin:0">Calcular el eje en grados</a>')}
   ${sec(6,'Segmento ST',`<p class="ay" id="e-um"></p>${chips('sup','ST elevado en')}${chips('inf','ST deprimido 0,5 mm o más en')}`)}
   ${sec(7,'Voltaje',`<div class="cfila">${num('s1','S en V1','mm')}${num('r5','R en V5 o V6','la mayor, mm')}</div>`)}</form>
   <h2 id="e-inf">Informe</h2><div id="e-out" aria-live="polite"></div>
