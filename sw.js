@@ -1,13 +1,13 @@
-/* Ronda: funcionamiento sin internet.
+/* MedBolsillo: funcionamiento sin internet.
    Con señal abre siempre la versión más nueva; sin señal, o si tarda más de
    3 segundos, abre la última guardada. No hay que editar este archivo. */
-const CAJA='ronda-1',PAGINA='./',EXTRA=['manifest.webmanifest','icono.png'];
+const CAJA='medbolsillo-1',PAGINA='./',EXTRA=['manifest.webmanifest','icono.png'];
 
 async function guardaPagina(res){
   if(!res||!res.ok)return null;
   const texto=await res.clone().text();
   // Evita guardar una página ajena, como el portal de un wifi público
-  if(!texto.includes('<title>Ronda'))return null;
+  if(!texto.includes('<title>MedBolsillo'))return null;
   const copia=()=>new Response(texto,{headers:{'Content-Type':'text/html; charset=utf-8'}});
   await (await caches.open(CAJA)).put(PAGINA,copia());
   return copia();
@@ -20,7 +20,7 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
   await self.skipWaiting();
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
-  for(const k of await caches.keys())if(k.startsWith('ronda-')&&k!==CAJA)await caches.delete(k);
+  for(const k of await caches.keys())if(/^(ronda|medbolsillo)-/.test(k)&&k!==CAJA)await caches.delete(k);
   await self.clients.claim();
 })()));
 self.addEventListener('fetch',e=>{

@@ -1,6 +1,6 @@
 {
-  "name": "Ronda: calculadoras y escalas clínicas",
-  "short_name": "Ronda",
+  "name": "MedBolsillo: calculadoras y escalas clínicas",
+  "short_name": "MedBolsillo",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

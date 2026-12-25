@@ -3,30 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Ronda: calculadoras y escalas clínicas</title>
+<title>MedBolsillo: calculadoras y escalas clínicas</title>
 <meta name="description" content="Escalas y calculadoras médicas para las rotaciones.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Ronda">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#14202b" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="MedBolsillo">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icono.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23fbdfe3'/%3E%3Cpath d='M6 36h13l4-7 5 7h3l4-24 6 38 4-14h13' fill='none' stroke='%231c3144' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>
+/* Tema: se aplica antes de dibujar para que no parpadee */
+function temaElegido(){try{const t=JSON.parse(localStorage.getItem('ronda.tema'));return['claro','oscuro','contraste'].includes(t)?t:'auto'}catch(e){return'auto'}}
+function ponTema(){var t=temaElegido();if(t=='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'oscuro':'claro';document.documentElement.dataset.t=t;document.querySelector('meta[name=theme-color]').content=t=='oscuro'?'#1b2935':'#ffffff'}
+ponTema();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',ponTema);
+</script>
 <style>
 :root{
   --papel:#fff; --fondo:#eef2f5; --tinta:#1c3144; --tinta2:#566777; --linea:#d5dde4;
   --azul:#1d5f8a; --azul-suave:#e2eef6;
   --ecg:#fdf1f3; --ecg-fina:#f9dce1; --ecg-gruesa:#f0b9c2;
-  --n0:#2f7d5b; --n1:#a86a00; --n2:#c4501b; --n3:#a81e32; --nx:#566777;
-  color-scheme:light dark;
+  --n0:#2f7d5b; --n1:#8a5600; --n2:#c4501b; --n3:#a81e32; --nx:#566777;
+  color-scheme:light;
 }
-@media (prefers-color-scheme:dark){:root{
+:root[data-t=oscuro]{color-scheme:dark;
   --papel:#1b2935; --fondo:#14202b; --tinta:#e9f0f5; --tinta2:#a3b4c2; --linea:#32434f;
   --azul:#86c5ec; --azul-suave:#23394a;
   --ecg:#2c2329; --ecg-fina:#3a2c33; --ecg-gruesa:#553a43;
   --n0:#77cfa5; --n1:#efb955; --n2:#f79468; --n3:#ff8a99; --nx:#a3b4c2;
-}}
+}
+:root[data-t=contraste]{color-scheme:light;
+  --papel:#fff; --fondo:#fff; --tinta:#000; --tinta2:#1f1f1f; --linea:#000;
+  --azul:#00357a; --azul-suave:#d6e6ff;
+  --ecg:#fff; --ecg-fina:#f6cdd4; --ecg-gruesa:#c03a50;
+  --n0:#00502a; --n1:#5c3800; --n2:#7a2400; --n3:#8f0014; --nx:#1f1f1f;
+}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.45 "Avenir Next",Avenir,"Segoe UI",Roboto,"Noto Sans",sans-serif}
@@ -309,6 +320,55 @@ input.mal{border:2px solid var(--n3)}
 
 html{-webkit-tap-highlight-color:transparent}
 .nav a:active,.fila a:active,.piezas a:active,.areas a:active{background:var(--azul-suave)}
+
+/* ===== Tarjeta principal ===== */
+.abg{transition:transform .15s,border-color .15s}
+.abg .ir{display:flex;align-items:center;gap:8px;width:max-content;margin:14px 0 0 auto;padding:10px 14px;border-radius:9px;background:var(--azul);color:var(--papel);font-weight:700}
+.abg .ir svg{width:20px;height:20px;transition:transform .2s}
+.abg:hover,.abg:active{border-color:var(--azul)}
+.abg:hover .ir svg,.abg:active .ir svg{transform:translateX(5px)}
+.abg:active{transform:scale(.985)}
+@media (prefers-reduced-motion:reduce){.abg,.abg .ir svg{transition:none}.abg:active{transform:none}}
+
+/* ===== Unidades, referencias y alertas ===== */
+.num .et{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;margin-bottom:6px}
+.num .et label{margin:0}
+.ref-n{font-size:14px;color:var(--tinta2);font-variant-numeric:tabular-nums}
+.ref-n.aviso{color:var(--n1);font-weight:700}
+.ref-n.crit{color:var(--n3);font-weight:700}
+.num.aviso .caja{border:2px solid var(--n1)}
+.num.crit .caja,.num.mal .caja{border:2px solid var(--n3)}
+.num .crit-m{margin-top:8px;padding:10px 12px;border-left:4px solid var(--n3);background:var(--fondo);color:var(--n3);font-weight:600;font-size:15px}
+.num p:empty{display:none}
+.uni{flex:none;display:flex;gap:4px;padding:3px}
+.uni button{min-height:44px;min-width:58px;padding:0 9px;border-radius:6px;font-size:14.5px;color:var(--tinta2)}
+.uni button[aria-pressed=true]{background:var(--azul);color:var(--papel);font-weight:700}
+.usel{flex:none;min-height:46px;margin:2px;padding:0 8px;border:0;border-left:1px solid var(--linea);background:transparent;color:var(--tinta);font:inherit;font-size:16px}
+.usel option{background:var(--papel);color:var(--tinta)}
+.tres .ref-n,.mas .ref-n{display:block;text-align:center;margin-top:4px;font-size:13.5px;line-height:1.25}
+.tres input.aviso,.mas input.aviso,.ct input.aviso{border:2px solid var(--n1)}
+.tres input.crit,.mas input.crit,.ct input.crit{border:2px solid var(--n3);color:var(--n3)}
+.mas .rej{align-items:start}
+.ct .ref-n{display:block;margin-top:4px}
+
+/* ===== Configuración ===== */
+.conf{padding:0 16px}
+.conf h3{margin:8px 0 8px;font-size:16px;font-weight:600}
+.temas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.temas button{min-height:62px;padding:9px 12px;text-align:left;border:1px solid var(--linea);border-radius:10px;line-height:1.25}
+.temas b{display:block;font-weight:600}
+.temas small{font-size:14px;color:var(--tinta2)}
+.temas button[aria-pressed=true]{border:2px solid var(--azul);background:var(--azul-suave);padding:8px 11px}
+.temas button[aria-pressed=true] small{color:var(--tinta)}
+#instala{padding:0 0 24px}
+
+/* ===== Alto contraste ===== */
+[data-t=contraste] body{font-weight:500}
+[data-t=contraste] .op,[data-t=contraste] .caja,[data-t=contraste] .piezas a,[data-t=contraste] .areas a,[data-t=contraste] .busca,[data-t=contraste] .tres input,[data-t=contraste] .mas input,[data-t=contraste] .ct input,[data-t=contraste] .ct textarea,[data-t=contraste] .ct select,[data-t=contraste] .ops button{border-width:2px}
+[data-t=contraste] .abg,[data-t=contraste] .dx,[data-t=contraste] .tira{background-image:none}
+[data-t=contraste] .escala i{opacity:.55}[data-t=contraste] .escala i.on{opacity:1}
+::placeholder{color:var(--tinta2);opacity:1}
+#g-crit:not(:empty){margin-bottom:16px}
 </style>
 </head>
 <body>
@@ -317,7 +377,7 @@ html{-webkit-tap-highlight-color:transparent}
 <script>
 /* =====================================================================
    HERRAMIENTAS
-   Para agregar una escala, copie un bloque y cámbiele los datos.
+   Para agregar una escala, copia un bloque y cámbiale los datos.
 
    id, n (nombre), c (categoría), d (descripción), k (palabras de búsqueda)
    items:
@@ -330,7 +390,7 @@ html{-webkit-tap-highlight-color:transparent}
    calc(v,suma): solo si no basta con sumar puntos. Devuelve
      {v:valor, u:'unidad', n:nivel, t:'título', x:'texto', l:[['dato','valor']]}
    notas: [], ref: ''
-   Además, agregue su entrada en X (más abajo) con la fórmula y la explicación.
+   Además, agrega su entrada en X (más abajo) con la fórmula y la explicación.
    ===================================================================== */
 const CATS=['Medio interno','Urgencias','Cardiología','Neumología','Neurología','Nefrología','Gastroenterología','Gineco-obstetricia','Pediatría','General'];
 const r=(x,d=0)=>{const s=Number(Math.round(x+'e'+d)+'e-'+d);return (Number.isFinite(s)?s:Number(x.toFixed(d))).toFixed(d)};
@@ -341,7 +401,7 @@ const NA={id:'na',q:'Sodio',u:'mEq/L',min:90,max:200};
 const ALB={id:'alb',q:'Albúmina',u:'g/dL',min:0.5,max:7};
 const CR={id:'cr',q:'Creatinina sérica',u:'mg/dL',min:0.1,max:30};
 const GLU={id:'glu',q:'Glucosa',u:'mg/dL',min:10,max:2000};
-const BUN={id:'bun',q:'BUN',u:'mg/dL',min:1,max:300,h:'Si le reportan urea en mg/dL, divídala entre 2,14.'};
+const BUN={id:'bun',q:'BUN',u:'mg/dL',min:1,max:300,h:'Si te reportan urea, cambia la unidad.'};
 const motor=['Sin caída','Cae sin llegar a tocar la cama','Algún esfuerzo contra gravedad, cae a la cama','Sin esfuerzo contra gravedad, hay movimiento','Sin movimiento'];
 const ops=a=>a.map((t,i)=>[i,t]);
 
@@ -353,7 +413,7 @@ const T=[
  {id:'v',q:'Respuesta verbal',o:[[5,'Orientada'],[4,'Confusa'],[3,'Palabras inapropiadas'],[2,'Sonidos incomprensibles'],[1,'Ninguna']]},
  {id:'m',q:'Respuesta motora',o:[[6,'Obedece órdenes'],[5,'Localiza el dolor'],[4,'Retira al dolor'],[3,'Flexión anormal (decorticación)'],[2,'Extensión (descerebración)'],[1,'Ninguna']]}],
  bandas:[[8,3,'Compromiso grave','Valorar protección de la vía aérea.'],[12,2,'Compromiso moderado','Vigilancia neurológica estrecha.'],[15,0,'Compromiso leve','15 es el puntaje normal.']],
- notas:['Reporte siempre los componentes por separado (O, V, M), no solo el total.','Si un componente no se puede evaluar (intubación, edema palpebral), anótelo como NV y no calcule el total.'],
+ notas:['Reporta siempre los componentes por separado (O, V, M), no solo el total.','Si un componente no se puede evaluar (intubación, edema palpebral), anótalo como NV y no calcules el total.'],
  ref:'Teasdale G, Jennett B. Lancet 1974;2:81-84.'},
 {id:'nihss',n:'NIHSS',c:'Neurología',d:'Gravedad del ictus agudo',k:'acv ictus stroke evento cerebrovascular',rango:[0,42],
  items:[
@@ -372,8 +432,8 @@ const T=[
  {id:'i9',q:'9. Lenguaje',o:ops(['Sin afasia','Afasia leve a moderada','Afasia grave','Mutismo o afasia global'])},
  {id:'i10',q:'10. Disartria',o:ops(['Normal','Leve a moderada','Grave, ininteligible o anártrico'])},
  {id:'i11',q:'11. Extinción e inatención',o:ops(['Sin alteración','Una modalidad','Profunda o más de una modalidad'])}],
- bandas:[[0,0,'Sin déficit medible',''],[4,0,'Ictus menor','Valore si el déficit es discapacitante, aunque el puntaje sea bajo.'],[15,1,'Ictus moderado',''],[20,2,'Ictus moderado a grave',''],[42,3,'Ictus grave','']],
- notas:['Puntúe lo que el paciente hace, no lo que usted cree que puede hacer.','Amputación o fusión articular (ítems 5 a 7) e intubación (ítem 10) se registran como no evaluables y no suman: elija 0 y anótelo.','Subestima los ictus de circulación posterior.'],
+ bandas:[[0,0,'Sin déficit medible',''],[4,0,'Ictus menor','Valora si el déficit es discapacitante, aunque el puntaje sea bajo.'],[15,1,'Ictus moderado',''],[20,2,'Ictus moderado a grave',''],[42,3,'Ictus grave','']],
+ notas:['Puntúa lo que el paciente hace, no lo que tú crees que puede hacer.','Amputación o fusión articular (ítems 5 a 7) e intubación (ítem 10) se registran como no evaluables y no suman: elige 0 y anótalo.','Subestima los ictus de circulación posterior.'],
  ref:'Brott T et al. Stroke 1989;20:864-870. Instrucciones del NINDS (NIH).'},
 
 /* ---------- Cardiología ---------- */
@@ -383,12 +443,12 @@ const T=[
  {id:'c',q:'Insuficiencia cardíaca o disfunción del VI',p:1},{id:'h',q:'Hipertensión arterial',p:1},{id:'d',q:'Diabetes mellitus',p:1},
  {id:'s',q:'Ictus, AIT o tromboembolismo previo',p:2},{id:'v',q:'Enfermedad vascular (infarto previo, EAP, placa aórtica)',p:1}],
  calc(v,s){const va=s-v.sx;const e=va>=2?[2,'Anticoagulación recomendada']:va==1?[1,'Considerar anticoagulación']:[0,'Riesgo bajo'];
-  return{v:s,n:e[0],t:e[1],x:va==0?'Sin factores además del sexo: en general no se anticoagula.':'Decida junto con el riesgo de sangrado y el paciente.',l:[['CHA₂DS₂-VA (sin contar el sexo)',va]]}},
+  return{v:s,n:e[0],t:e[1],x:va==0?'Sin factores además del sexo: en general no se anticoagula.':'Decide junto con el riesgo de sangrado y el paciente.',l:[['CHA₂DS₂-VA (sin contar el sexo)',va]]}},
  notas:['La lectura se basa en el puntaje sin sexo (CHA₂DS₂-VA), que es el que usa la guía ESC 2024. Equivale al corte clásico de 2 o más en hombres y 3 o más en mujeres.','No aplica a FA con estenosis mitral moderada a grave ni con válvula mecánica: esos pacientes se anticoagulan sin importar el puntaje.'],
  ref:'Lip GYH et al. Chest 2010;137:263-272. Guía ESC de fibrilación auricular 2024.'},
 {id:'hasbled',n:'HAS-BLED',c:'Cardiología',d:'Riesgo de sangrado con anticoagulación',k:'fa hemorragia warfarina',rango:[0,9],
  items:[{id:'h',q:'Hipertensión no controlada (sistólica > 160 mmHg)',p:1},{id:'a1',q:'Función renal alterada (diálisis, trasplante o Cr > 2,26 mg/dL)',p:1},{id:'a2',q:'Función hepática alterada (cirrosis, bilirrubina > 2× o transaminasas > 3× LSN)',p:1},{id:'s',q:'Ictus previo',p:1},{id:'b',q:'Sangrado mayor previo o predisposición',p:1},{id:'l',q:'INR lábil (menos del 60% del tiempo en rango)',p:1},{id:'e',q:'Edad mayor de 65 años',p:1},{id:'d1',q:'Antiplaquetarios o AINE',p:1},{id:'d2',q:'Consumo de alcohol (8 o más tragos por semana)',p:1}],
- bandas:[[1,0,'Riesgo bajo',''],[2,1,'Riesgo moderado','Corrija los factores modificables.'],[9,3,'Riesgo alto','Seguimiento más frecuente y corregir factores modificables.']],
+ bandas:[[1,0,'Riesgo bajo',''],[2,1,'Riesgo moderado','Corrige los factores modificables.'],[9,3,'Riesgo alto','Seguimiento más frecuente y corregir factores modificables.']],
  notas:['Un puntaje alto no contraindica por sí solo la anticoagulación. Sirve para encontrar qué se puede corregir.'],
  ref:'Pisters R et al. Chest 2010;138:1093-1100.'},
 {id:'heart',n:'HEART',c:'Cardiología',d:'Dolor torácico en urgencias',k:'sindrome coronario agudo infarto troponina',rango:[0,10],
@@ -398,12 +458,12 @@ const T=[
  {id:'r',q:'Factores de riesgo',o:[[0,'Ninguno conocido'],[1,'1 o 2 factores'],[2,'3 o más, o enfermedad aterosclerótica previa']]},
  {id:'t',q:'Troponina inicial',o:[[0,'En el límite normal o por debajo'],[1,'1 a 3 veces el límite normal'],[2,'Más de 3 veces el límite normal']]}],
  bandas:[[3,0,'Riesgo bajo','Eventos cardíacos mayores a 6 semanas: 0,9 a 1,7%.'],[6,1,'Riesgo moderado','Eventos cardíacos mayores a 6 semanas: 12 a 16,6%.'],[10,3,'Riesgo alto','Eventos cardíacos mayores a 6 semanas: 50 a 65%.']],
- notas:['Factores de riesgo: hipertensión, dislipidemia, diabetes, obesidad, tabaquismo e historia familiar de enfermedad coronaria temprana.','No lo use si hay elevación del ST o inestabilidad hemodinámica.'],
+ notas:['Factores de riesgo: hipertensión, dislipidemia, diabetes, obesidad, tabaquismo e historia familiar de enfermedad coronaria temprana.','No lo uses si hay elevación del ST o inestabilidad hemodinámica.'],
  ref:'Six AJ et al. Neth Heart J 2008;16:191-196. Backus BE et al. Int J Cardiol 2013;168:2153-2158.'},
 {id:'qtc',n:'QT corregido',c:'Cardiología',d:'Bazett, Fridericia y Framingham',k:'qtc ecg electrocardiograma torsades',
  items:[{id:'qt',q:'Intervalo QT',u:'ms',min:200,max:800,h:'Un cuadro pequeño son 40 ms a 25 mm/s.'},{id:'fc',q:'Frecuencia cardíaca',u:'lpm',min:30,max:220},SEXO,{id:'fm',q:'Fórmula',sinPts:1,ini:0,o:[['A','Automática según la frecuencia'],['Bazett','Bazett'],['Fridericia','Fridericia'],['Framingham','Framingham']]}],
  calc(v){const rr=60/v.fc,F={Bazett:v.qt/Math.sqrt(rr),Fridericia:v.qt/Math.cbrt(rr),Framingham:v.qt+154*(1-rr)},k=v.fm!='A'?v.fm:v.fc>=60&&v.fc<=100?'Bazett':'Fridericia',q=Math.round(F[k]),c=v.sexo=='M'?450:460;
-  return{v:q,u:'ms, '+k,n:q>=500?3:q>c?1:q<350?1:0,t:q>=500?'Muy prolongado':q>c?'Prolongado':q<350?'Corto':'Normal',x:q>=500?'Mayor riesgo de torsades de pointes: revise fármacos, potasio, magnesio y calcio.':`Límite superior: ${c} ms.`,l:[...Object.entries(F).map(([a,b])=>[a,r(b)+' ms']),['Intervalo RR',r(rr*1000)+' ms']]}},
+  return{v:q,u:'ms, '+k,n:q>=500?3:q>c?1:q<350?1:0,t:q>=500?'Muy prolongado':q>c?'Prolongado':q<350?'Corto':'Normal',x:q>=500?'Mayor riesgo de torsades de pointes: revisa fármacos, potasio, magnesio y calcio.':`Límite superior: ${c} ms.`,l:[...Object.entries(F).map(([a,b])=>[a,r(b)+' ms']),['Intervalo RR',r(rr*1000)+' ms']]}},
  notas:['Bazett corrige de más con taquicardia y de menos con bradicardia. Por eso, fuera de 60 a 100 lpm, el modo automático usa Fridericia.'],
  ref:'Rautaharju PM et al. AHA/ACCF/HRS. Circulation 2009;119:e241-e250.'},
 {id:'pam',n:'Presión arterial media',c:'Urgencias',d:'A partir de sistólica y diastólica',k:'pam map perfusion choque',
@@ -415,7 +475,7 @@ const T=[
 {id:'curb65',n:'CURB-65',c:'Neumología',d:'Gravedad de la neumonía adquirida en la comunidad',k:'nac neumonia',rango:[0,5],
  items:[{id:'c',q:'Confusión de inicio reciente',p:1},{id:'u',q:'BUN > 19 mg/dL (urea > 42 mg/dL)',p:1},{id:'r',q:'Frecuencia respiratoria de 30 o más',p:1},{id:'b',q:'Sistólica < 90 o diastólica ≤ 60 mmHg',p:1},{id:'e',q:'Edad de 65 años o más',p:1}],
  bandas:[[1,0,'Riesgo bajo','Mortalidad a 30 días cerca de 1,5%. Manejo ambulatorio posible.'],[2,1,'Riesgo intermedio','Mortalidad a 30 días cerca de 9%. Considerar hospitalización.'],[5,3,'Riesgo alto','Mortalidad a 30 días cerca de 22%. Hospitalizar; con 4 o 5, valorar UCI.']],
- notas:['Complete con saturación, comorbilidades y condiciones sociales antes de decidir el egreso.'],
+ notas:['Completa con saturación, comorbilidades y condiciones sociales antes de decidir el egreso.'],
  ref:'Lim WS et al. Thorax 2003;58:377-382.'},
 {id:'wellstep',n:'Wells para TEP',c:'Neumología',d:'Probabilidad de tromboembolismo pulmonar',k:'embolia pulmonar dimero d',rango:[0,12.5],
  items:[{id:'a',q:'Signos y síntomas de trombosis venosa profunda',p:3},{id:'b',q:'Otro diagnóstico es menos probable que TEP',p:3},{id:'c',q:'Frecuencia cardíaca > 100 lpm',p:1.5},{id:'d',q:'Inmovilización de 3 días o más, o cirugía en las últimas 4 semanas',p:1.5},{id:'e',q:'TEP o TVP previa',p:1.5},{id:'f',q:'Hemoptisis',p:1},{id:'g',q:'Cáncer activo (tratamiento en los últimos 6 meses o paliativo)',p:1}],
@@ -433,7 +493,7 @@ const T=[
  ref:'ARDS Definition Task Force. JAMA 2012;307:2526-2533.'},
 {id:'gradiente',n:'Gradiente alvéolo-arterial',c:'Neumología',d:'Diferencia A-a de oxígeno',k:'aa gases hipoxemia',
  items:[{id:'pa',q:'PaO₂',u:'mmHg',min:20,max:700},{id:'co',q:'PaCO₂',u:'mmHg',min:8,max:150},{id:'fi',q:'FiO₂',u:'%',min:21,max:100,ini:21},EDAD,{id:'pb',q:'Presión barométrica',u:'mmHg',min:400,max:800,ini:760,h:'760 a nivel del mar. En San José, cerca de 660.'}],
- calc(v){const A=v.fi/100*(v.pb-47)-v.co/0.8,g=Math.round(A-v.pa),e=Math.round(v.edad/4+4);if(g<-10)return{e:'El gradiente da negativo. Revise la FiO₂ y la presión barométrica.'};
+ calc(v){const A=v.fi/100*(v.pb-47)-v.co/0.8,g=Math.round(A-v.pa),e=Math.round(v.edad/4+4);if(g<-10)return{e:'El gradiente da negativo. Revisa la FiO₂ y la presión barométrica.'};
   return{v:r(g),u:'mmHg',n:g>e?2:0,t:g>e?'Aumentado':'Normal para la edad',x:g>e?'Orienta a alteración V/Q, cortocircuito o trastorno de difusión.':'Si hay hipoxemia, orienta a hipoventilación o FiO₂ inspirada baja.',l:[['Esperado para la edad','hasta '+r(e)+' mmHg'],['PAO₂ calculada',r(A)+' mmHg']]}},
  notas:['El valor esperado solo es válido respirando aire ambiente.'],ref:'Ecuación del gas alveolar.'},
 {id:'ipa',n:'Paquetes-año',c:'Neumología',d:'Exposición acumulada al tabaco',k:'indice tabaquico ipa cigarrillos fumado',
@@ -460,7 +520,7 @@ const T=[
  ref:'Royal College of Physicians. National Early Warning Score (NEWS) 2, 2017.'},
 {id:'qsofa',n:'qSOFA',c:'Urgencias',d:'Riesgo en sospecha de infección',k:'sepsis infeccion',rango:[0,3],
  items:[{id:'a',q:'Frecuencia respiratoria de 22 o más',p:1},{id:'b',q:'Alteración del estado mental (Glasgow < 15)',p:1},{id:'c',q:'Presión sistólica de 100 mmHg o menos',p:1}],
- bandas:[[1,0,'No cumple el corte','No descarta sepsis: si la sospecha sigue, reevalúe.'],[3,3,'Positivo','Mayor riesgo de mal pronóstico: busque disfunción orgánica.']],
+ bandas:[[1,0,'No cumple el corte','No descarta sepsis: si la sospecha sigue, reevalúa.'],[3,3,'Positivo','Mayor riesgo de mal pronóstico: busca disfunción orgánica.']],
  notas:['Surviving Sepsis Campaign 2021 recomienda no usarlo como única herramienta de tamizaje: es poco sensible.'],
  ref:'Singer M et al. (Sepsis-3). JAMA 2016;315:801-810.'},
 
@@ -476,21 +536,21 @@ const T=[
  items:[EDAD,{id:'p',q:'Peso',u:'kg',min:25,max:350},CR,SEXO,{id:'ta',q:'Talla',u:'cm',min:120,max:230,opc:1,h:'Agrega el cálculo con peso ideal y ajustado.'}],
  calc(v){const F=v.sexo=='F',f=p=>(140-v.edad)*p/(72*v.cr)*(F?.85:1),g=Math.round(f(v.p)),l=[];
   if(v.ta!=null){if(v.ta>=152.4){const i=(F?45.5:50)+2.3*(v.ta/2.54-60),aj=i+.4*(v.p-i);l.push(['Peso ideal',r(i,1)+' kg'],['Con peso ideal',r(f(i))+' mL/min']);if(v.p>i)l.push(['Peso ajustado',r(aj,1)+' kg'],['Con peso ajustado',r(f(aj))+' mL/min'])}else l.push(['Peso ideal','No aplica con talla menor de 152 cm'])}
-  return{v:r(g),u:'mL/min',n:g<15?3:g<30?2:g<60?1:0,t:g<60?'Depuración disminuida':'60 o más',x:g<60?'Revise el ajuste de dosis de cada fármaco.':'Calculada con el peso actual.',l}},
- notas:['En obesidad se suele preferir el peso ajustado; si el peso actual es menor que el ideal, use el actual.','No es válida con creatinina inestable.'],
+  return{v:r(g),u:'mL/min',n:g<15?3:g<30?2:g<60?1:0,t:g<60?'Depuración disminuida':'60 o más',x:g<60?'Revisa el ajuste de dosis de cada fármaco.':'Calculada con el peso actual.',l}},
+ notas:['En obesidad se suele preferir el peso ajustado; si el peso actual es menor que el ideal, usa el actual.','No es válida con creatinina inestable.'],
  ref:'Cockcroft DW, Gault MH. Nephron 1976;16:31-41.'},
 {id:'aniongap',n:'Brecha aniónica',c:'Medio interno',d:'Con corrección por albúmina y delta-delta',k:'anion gap hiato acidosis metabolica gases',
  items:[NA,{id:'cl',q:'Cloro',u:'mEq/L',min:50,max:160},{id:'b',q:'Bicarbonato',u:'mEq/L',min:1,max:60},{...ALB,opc:1}],
  calc(v){const g=v.na-v.cl-v.b,c=v.alb!=null?g+2.5*(4-v.alb):g,l=[];if(v.alb!=null)l.push(['Sin corregir',r(g,1)],['Corregida por albúmina',r(c,1)]);
   if(c>12&&v.b<24){const d=(c-12)/(24-v.b);l.push(['Delta-delta',r(d,2)],['Sugiere',d<.4?'Acidosis hiperclorémica':d<1?'Acidosis mixta (elevada y normal)':d<=2?'Acidosis con brecha elevada pura':'Alcalosis metabólica agregada'])}
-  return{v:r(c,1),u:'mEq/L'+(v.alb!=null?', corregida':''),n:c>12?2:c<3?1:0,t:c>12?'Elevada':c<3?'Baja':'No elevada',x:c>12?'Piense en lactato, cetonas, uremia y tóxicos.':c<3?'Piense en error de laboratorio, hipoalbuminemia o paraproteína.':'Si hay acidosis metabólica, es hiperclorémica: diarrea o acidosis tubular.',l}},
- notas:['Calculada sin potasio. Límite superior usado: 12 mEq/L; confírmelo con su laboratorio.','Una albúmina baja oculta una brecha elevada: si la tiene, agréguela.'],
+  return{v:r(c,1),u:'mEq/L'+(v.alb!=null?', corregida':''),n:c>12?2:c<3?1:0,t:c>12?'Elevada':c<3?'Baja':'No elevada',x:c>12?'Piensa en lactato, cetonas, uremia y tóxicos.':c<3?'Piensa en error de laboratorio, hipoalbuminemia o paraproteína.':'Si hay acidosis metabólica, es hiperclorémica: diarrea o acidosis tubular.',l}},
+ notas:['Calculada sin potasio. Límite superior usado: 12 mEq/L; confírmalo con tu laboratorio.','Una albúmina baja oculta una brecha elevada: si la tiene, agrégala.'],
  ref:'Figge J et al. Crit Care Med 1998;26:1807-1810.'},
 {id:'winter',n:'Fórmula de Winter',c:'Medio interno',d:'PaCO₂ esperada en acidosis metabólica',k:'compensacion gases acidosis pco2',
  items:[{id:'b',q:'Bicarbonato',u:'mEq/L',min:1,max:24,h:'Solo para acidosis metabólica.'},{id:'co',q:'PaCO₂ medida',u:'mmHg',min:5,max:150,opc:1}],
  calc(v){const e=1.5*v.b+8,m=v.co;let n=0,t='PaCO₂ esperada',x=`Rango: ${r(e-2,1)} a ${r(e+2,1)} mmHg.`;
   if(m!=null){if(m>e+2){n=3;t='Acidosis respiratoria agregada'}else if(m<e-2){n=2;t='Alcalosis respiratoria agregada'}else t='Compensación adecuada'}
-  return{v:r(e,1),u:'± 2 mmHg',n,t,x}},notas:['Para la interpretación completa, use Gasometría arterial.'],ref:'Albert MS et al. Ann Intern Med 1967;66:312-322.'},
+  return{v:r(e,1),u:'± 2 mmHg',n,t,x}},notas:['Para la interpretación completa, usa Gasometría arterial.'],ref:'Albert MS et al. Ann Intern Med 1967;66:312-322.'},
 {id:'nacorr',n:'Sodio corregido por glucosa',c:'Medio interno',d:'En hiperglicemia',k:'natremia hiponatremia cetoacidosis diabetes',
  items:[NA,{...GLU,min:100,h:'Aplica desde 100 mg/dL.'}],
  calc(v){const a=v.na+1.6*(v.glu-100)/100,b=v.na+2.4*(v.glu-100)/100,s=Math.round(a*10)/10;return{v:r(a,1),u:'mEq/L',n:s<125||s>155?3:s<135||s>145?1:0,t:s<135?'Hiponatremia verdadera':s>145?'Hipernatremia':'Sodio normal al corregir',x:'Calculado con factor 1,6.',l:[['Con factor 1,6 (Katz)',r(a,1)],['Con factor 2,4 (Hillier)',r(b,1)]]}},
@@ -498,14 +558,14 @@ const T=[
 {id:'cacorr',n:'Calcio corregido por albúmina',c:'Medio interno',d:'Calcio total ajustado',k:'calcemia hipercalcemia hipocalcemia',
  items:[{id:'ca',q:'Calcio total',u:'mg/dL',min:3,max:25},ALB],
  calc(v){const c=Math.round((v.ca+.8*(4-v.alb))*10)/10;return{v:r(c,1),u:'mg/dL',n:c>=14||c<7?3:c>10.5||c<8.5?1:0,t:c>10.5?'Alto':c<8.5?'Bajo':'Normal',x:'Referencia usada: 8,5 a 10,5 mg/dL.'}},
- notas:['Es una aproximación. En paciente crítico o ante duda, mida calcio ionizado.'],ref:'Payne RB et al. Br Med J 1973;4:643-646.'},
+ notas:['Es una aproximación. En paciente crítico o ante duda, mide calcio ionizado.'],ref:'Payne RB et al. Br Med J 1973;4:643-646.'},
 {id:'osm',n:'Osmolaridad sérica',c:'Medio interno',d:'Calculada y brecha osmolar',k:'osmolalidad gap osmolal estado hiperosmolar',
  items:[NA,GLU,BUN,{id:'m',q:'Osmolalidad medida',u:'mOsm/kg',min:200,max:600,opc:1}],
- calc(v){const o=2*v.na+v.glu/18+v.bun/2.8,s=Math.round(o),l=[['Osmolaridad efectiva',r(2*v.na+v.glu/18)+' mOsm/L']];let x='Referencia: 275 a 295 mOsm/L.';if(v.m!=null){const g=v.m-o;l.push(['Brecha osmolar',r(g,1)]);if(g>10)x='Brecha osmolar mayor de 10: piense en etanol, metanol o etilenglicol.'}
+ calc(v){const o=2*v.na+v.glu/18+v.bun/2.8,s=Math.round(o),l=[['Osmolaridad efectiva',r(2*v.na+v.glu/18)+' mOsm/L']];let x='Referencia: 275 a 295 mOsm/L.';if(v.m!=null){const g=v.m-o;l.push(['Brecha osmolar',r(g,1)]);if(g>10)x='Brecha osmolar mayor de 10: piensa en etanol, metanol o etilenglicol.'}
   return{v:s,u:'mOsm/L',n:s>=320?3:s>295||s<275?1:0,t:s>295?'Elevada':s<275?'Baja':'Normal',x,l}},ref:'Rasouli M. Clin Biochem 2016;49:936-941.'},
 {id:'fena',n:'Fracción excretada de sodio',c:'Nefrología',d:'Orientación en lesión renal aguda oligúrica',k:'fena prerrenal necrosis tubular ira lra',
  items:[{id:'un',q:'Sodio urinario',u:'mEq/L',min:1,max:300},{id:'uc',q:'Creatinina urinaria',u:'mg/dL',min:1,max:600},NA,CR],
- calc(v){const f=Math.round(v.un*v.cr/(v.na*v.uc)*1e4)/100;return{v:r(f,2),u:'%',n:f<1?1:f<=2?0:2,t:f<1?'Sugiere causa prerrenal':f<=2?'Indeterminada':'Sugiere necrosis tubular aguda',x:'Interprétela con la clínica y el sedimento urinario.'}},
+ calc(v){const f=Math.round(v.un*v.cr/(v.na*v.uc)*1e4)/100;return{v:r(f,2),u:'%',n:f<1?1:f<=2?0:2,t:f<1?'Sugiere causa prerrenal':f<=2?'Indeterminada':'Sugiere necrosis tubular aguda',x:'Interprétala con la clínica y el sedimento urinario.'}},
  notas:['Pierde valor con diuréticos: en ese caso se prefiere la fracción excretada de urea.','Puede ser menor de 1% en glomerulonefritis, contraste y rabdomiólisis.'],
  ref:'Espinel CH. JAMA 1976;236:579-581.'},
 
@@ -532,13 +592,13 @@ const T=[
  ref:'Blatchford O et al. Lancet 2000;356:1318-1321. Stanley AJ et al. BMJ 2017;356:i6432.'},
 {id:'alvarado',n:'Alvarado',c:'Gastroenterología',d:'Sospecha de apendicitis aguda',k:'mantrels apendicitis abdomen agudo cirugia',rango:[0,10],
  items:[{id:'m',q:'Migración del dolor a fosa ilíaca derecha',p:1},{id:'a',q:'Anorexia',p:1},{id:'n',q:'Náuseas o vómitos',p:1},{id:'t',q:'Dolor a la palpación en fosa ilíaca derecha',p:2},{id:'r',q:'Dolor al rebote',p:1},{id:'e',q:'Temperatura de 37,3 °C o más',p:1},{id:'l',q:'Leucocitos > 10 000/µL',p:2},{id:'s',q:'Desviación izquierda (neutrófilos > 75%)',p:1}],
- bandas:[[4,0,'Poco probable','Busque otros diagnósticos y dé signos de alarma.'],[6,1,'Posible','Corresponde observación, revaloración o imagen.'],[10,3,'Probable','Corresponde valoración por cirugía.']],
+ bandas:[[4,0,'Poco probable','Busca otros diagnósticos y da signos de alarma.'],[6,1,'Posible','Corresponde observación, revaloración o imagen.'],[10,3,'Probable','Corresponde valoración por cirugía.']],
  notas:['Rinde menos en mujeres en edad fértil, niños pequeños y adultos mayores.'],ref:'Alvarado A. Ann Emerg Med 1986;15:557-564.'},
 
 /* ---------- Gineco-obstetricia ---------- */
 {id:'eg',n:'Edad gestacional y FPP',c:'Gineco-obstetricia',d:'Por fecha de última menstruación',k:'fum fecha probable de parto naegele embarazo semanas',
  items:[{id:'f',q:'Primer día de la última menstruación',fecha:1},{id:'h',q:'Calcular al día',fecha:1,hoy:1}],
- calc(v){const D=864e5,d=Math.round((v.h-v.f)/D);if(d<0)return{e:'La última menstruación debe ser anterior a la fecha de cálculo.'};if(d>315)return{e:'Han pasado más de 45 semanas. Revise la fecha.'};
+ calc(v){const D=864e5,d=Math.round((v.h-v.f)/D);if(d<0)return{e:'La última menstruación debe ser anterior a la fecha de cálculo.'};if(d>315)return{e:'Han pasado más de 45 semanas. Revisa la fecha.'};
   const s=Math.floor(d/7),F=x=>new Date(x).toLocaleDateString('es-CR',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'});
   const t=s<14?'Primer trimestre':s<28?'Segundo trimestre':s<37?'Tercer trimestre, pretérmino':s<39?'Término temprano':s<41?'Término completo':s<42?'Término tardío':'Postérmino';
   return{v:s+'+'+d%7,u:'semanas + días',n:s>=42?2:s==41?1:0,t,x:'Parto probable: '+F(v.f+280*D)+'.',l:[['Fecha probable de parto',F(v.f+280*D)],['Cumple 37 semanas',F(v.f+259*D)],['Cumple 41 semanas',F(v.f+287*D)]]}},
@@ -552,17 +612,17 @@ const T=[
 {id:'apgar',n:'Apgar',c:'Pediatría',d:'Condición del recién nacido al minuto y a los 5',k:'neonato recien nacido',rango:[0,10],
  items:[{id:'a',q:'Apariencia (color)',o:ops(['Cianosis central o palidez','Cuerpo rosado, extremidades azules','Completamente rosado'])},{id:'p',q:'Pulso',o:ops(['Ausente','Menos de 100 lpm','100 lpm o más'])},{id:'g',q:'Gesticulación (irritabilidad refleja)',o:ops(['Sin respuesta','Mueca','Llanto, tos o estornudo'])},{id:'ac',q:'Actividad (tono)',o:ops(['Flácido','Alguna flexión','Movimiento activo'])},{id:'r',q:'Respiración',o:ops(['Ausente','Lenta o irregular, llanto débil','Llanto vigoroso'])}],
  bandas:[[3,3,'Bajo',''],[6,1,'Moderadamente anormal',''],[10,0,'Tranquilizador','']],
- notas:['La reanimación no espera al Apgar: se decide por respiración, tono y frecuencia cardíaca.','Si a los 5 minutos es menor de 7, repita cada 5 minutos hasta los 20.'],
+ notas:['La reanimación no espera al Apgar: se decide por respiración, tono y frecuencia cardíaca.','Si a los 5 minutos es menor de 7, repite cada 5 minutos hasta los 20.'],
  ref:'Apgar V. 1953. AAP y ACOG, Committee Opinion 644 (2015).'},
 {id:'holliday',n:'Líquidos de mantenimiento',c:'Pediatría',d:'Holliday-Segar',k:'4-2-1 hidratacion soluciones mantenimiento niños',
  items:[{id:'p',q:'Peso',u:'kg',min:3,max:80}],
  calc(v){const p=v.p,d=p<=10?100*p:p<=20?1000+50*(p-10):1500+20*(p-20),h=p<=10?4*p:p<=20?40+2*(p-10):60+(p-20);
   return{v:r(d),u:'mL/día',n:d>2400?1:0,t:r(h)+' mL/h con la regla 4-2-1',x:d>2400?'Supera 2400 mL/día, tope habitual de mantenimiento.':'Solo mantenimiento: no incluye déficit ni pérdidas.',l:[['Regla 4-2-1',r(h,1)+' mL/h'],['Volumen diario entre 24',r(d/24,1)+' mL/h']]}},
- notas:['No aplica a recién nacidos. Ajuste en enfermedad renal, cardíaca o riesgo de SIADH.','La AAP recomienda soluciones isotónicas para mantenimiento de 28 días a 18 años.'],
+ notas:['No aplica a recién nacidos. Ajusta en enfermedad renal, cardíaca o riesgo de SIADH.','La AAP recomienda soluciones isotónicas para mantenimiento de 28 días a 18 años.'],
  ref:'Holliday MA, Segar WE. Pediatrics 1957;19:823-832. AAP 2018.'},
 {id:'centor',n:'Centor modificado (McIsaac)',c:'Pediatría',d:'Faringitis por estreptococo, desde los 3 años',k:'faringoamigdalitis amigdalitis garganta sgba',rango:[-1,5],
  items:[{id:'e',q:'Edad',o:[[1,'3 a 14 años'],[0,'15 a 44 años'],[-1,'45 años o más']]},{id:'t',q:'Temperatura > 38 °C',p:1},{id:'n',q:'Ausencia de tos',p:1},{id:'a',q:'Adenopatías cervicales anteriores dolorosas',p:1},{id:'x',q:'Exudado o inflamación amigdalina',p:1}],
- bandas:[[1,0,'Riesgo bajo','Probabilidad de estreptococo de 10% o menos. Sin prueba ni antibiótico.'],[3,1,'Riesgo intermedio','Probabilidad de 11 a 35%. Prueba rápida o cultivo.'],[5,2,'Riesgo alto','Probabilidad de 51 a 53%. Confirme con prueba antes de tratar.']],
+ bandas:[[1,0,'Riesgo bajo','Probabilidad de estreptococo de 10% o menos. Sin prueba ni antibiótico.'],[3,1,'Riesgo intermedio','Probabilidad de 11 a 35%. Prueba rápida o cultivo.'],[5,2,'Riesgo alto','Probabilidad de 51 a 53%. Confirma con prueba antes de tratar.']],
  ref:'McIsaac WJ et al. CMAJ 1998;158:75-83. Guía IDSA 2012.'},
 
 /* ---------- General ---------- */
@@ -570,10 +630,10 @@ const T=[
  items:[{id:'p',q:'Peso',u:'kg',min:20,max:400},{id:'t',q:'Talla',u:'cm',min:100,max:250}],
  calc(v){const b=v.p/(v.t/100)**2,x=Math.round(b*10)/10,e=x<18.5?[1,'Bajo peso']:x<25?[0,'Normal']:x<30?[1,'Sobrepeso']:x<35?[2,'Obesidad grado I']:x<40?[2,'Obesidad grado II']:[3,'Obesidad grado III'];
   return{v:r(b,1),u:'kg/m²',n:e[0],t:e[1],x:'Rango normal: 18,5 a 24,9.',l:[['Superficie corporal (Mosteller)',r(Math.sqrt(v.p*v.t/3600),2)+' m²'],['Superficie corporal (DuBois)',r(.007184*v.p**.425*v.t**.725,2)+' m²']]}},
- notas:['No distingue grasa de músculo. En menores de 19 años use percentiles.'],ref:'OMS, Technical Report Series 894. Mosteller RD. N Engl J Med 1987;317:1098.'},
+ notas:['No distingue grasa de músculo. En menores de 19 años usa percentiles.'],ref:'OMS, Technical Report Series 894. Mosteller RD. N Engl J Med 1987;317:1098.'},
 {id:'ldl',n:'LDL calculado',c:'General',d:'Fórmula de Friedewald',k:'colesterol lipidos trigliceridos friedewald',
  items:[{id:'ct',q:'Colesterol total',u:'mg/dL',min:50,max:1000},{id:'hdl',q:'HDL',u:'mg/dL',min:5,max:200},{id:'tg',q:'Triglicéridos',u:'mg/dL',min:10,max:399,h:'No es válida desde 400 mg/dL.'}],
- calc(v){const l=v.ct-v.hdl-v.tg/5;if(l<0)return{e:'El resultado da negativo. Revise los valores.'};const s=Math.round(l);return{v:s,u:'mg/dL',n:s>=190?3:s>=160?2:s>=130?1:0,t:s>=190?'Muy alto':s>=160?'Alto':s>=130?'Límite alto':s>=100?'Casi óptimo':'Óptimo',x:'La meta real depende del riesgo cardiovascular del paciente.',l:[['Colesterol no HDL',r(v.ct-v.hdl)+' mg/dL']]}},
+ calc(v){const l=v.ct-v.hdl-v.tg/5;if(l<0)return{e:'El resultado da negativo. Revisa los valores.'};const s=Math.round(l);return{v:s,u:'mg/dL',n:s>=190?3:s>=160?2:s>=130?1:0,t:s>=190?'Muy alto':s>=160?'Alto':s>=130?'Límite alto':s>=100?'Casi óptimo':'Óptimo',x:'La meta real depende del riesgo cardiovascular del paciente.',l:[['Colesterol no HDL',r(v.ct-v.hdl)+' mg/dL']]}},
  notas:['Pierde exactitud con LDL menor de 70 o triglicéridos mayores de 150 a 200 mg/dL.'],ref:'Friedewald WT et al. Clin Chem 1972;18:499-502. Categorías NCEP ATP III.'},/* ---------- Agregadas en la versión 2 ---------- */
 {id:'agua',n:'Déficit de agua libre',c:'Medio interno',d:'Con agua corporal total, para hipernatremia',k:'act agua corporal total hipernatremia sodio deshidratacion',
  items:[{id:'g',q:'Paciente',sinPts:1,o:[[.6,'Hombre adulto'],[.5,'Mujer adulta'],[.5,'Hombre mayor de 65'],[.45,'Mujer mayor de 65'],[.6,'Niño o niña']]},{id:'p',q:'Peso',u:'kg',min:3,max:350},NA],
@@ -589,29 +649,29 @@ const T=[
  {id:'e',q:'Neurológico: Glasgow',o:ops(['15','13 a 14','10 a 12','6 a 9','Menos de 6'])},
  {id:'f',q:'Renal: creatinina (mg/dL) o diuresis',o:ops(['Menos de 1,2','1,2 a 1,9','2 a 3,4','3,5 a 4,9, o diuresis < 500 mL/día','5 o más, o diuresis < 200 mL/día'])}],
  bandas:[[1,0,'Disfunción mínima',''],[6,1,'Disfunción presente','Con infección, un aumento agudo de 2 o más puntos define sepsis (Sepsis-3).'],[9,2,'Disfunción moderada','Mortalidad aproximada de 15 a 20%.'],[12,3,'Disfunción grave','Mortalidad aproximada de 40 a 50%.'],[24,3,'Falla multiorgánica','Mortalidad aproximada mayor de 50%.']],
- notas:['Este es el SOFA original, el que usa la definición Sepsis-3. En octubre de 2025 se publicó SOFA-2, con cortes distintos: confirme cuál usa su servicio.','Si no conoce la función previa del paciente, el SOFA basal se asume en 0.'],
+ notas:['Este es el SOFA original, el que usa la definición Sepsis-3. En octubre de 2025 se publicó SOFA-2, con cortes distintos: confirma cuál usa tu servicio.','Si no conoces la función previa del paciente, el SOFA basal se asume en 0.'],
  ref:'Vincent JL et al. Intensive Care Med 1996;22:707-710. Singer M et al. JAMA 2016;315:801-810. SOFA-2: Ranzani OT et al. JAMA 2025;334:2090-2103.'},
 {id:'shock',n:'Índice de choque',c:'Urgencias',d:'Frecuencia cardíaca entre presión sistólica',k:'shock index trauma hemorragia',
  items:[{id:'f',q:'Frecuencia cardíaca',u:'lpm',min:20,max:250},{id:'s',q:'Presión sistólica',u:'mmHg',min:30,max:300}],
- calc(v){const x=Math.round(v.f/v.s*100)/100;return{v:r(x,2),u:'FC / PAS',n:x>=1?3:x>=.9?2:x>.7?1:0,t:x>=1?'Muy elevado':x>=.9?'Elevado':x>.7?'Límite alto':'Normal',x:x>=.9?'Sospeche choque oculto aunque la presión parezca normal.':'Rango habitual en adultos: 0,5 a 0,7.'}},
+ calc(v){const x=Math.round(v.f/v.s*100)/100;return{v:r(x,2),u:'FC / PAS',n:x>=1?3:x>=.9?2:x>.7?1:0,t:x>=1?'Muy elevado':x>=.9?'Elevado':x>.7?'Límite alto':'Normal',x:x>=.9?'Sospecha choque oculto aunque la presión parezca normal.':'Rango habitual en adultos: 0,5 a 0,7.'}},
  notas:['Se altera con betabloqueadores, marcapasos, dolor o fiebre.'],ref:'Allgöwer M, Burri C. Dtsch Med Wochenschr 1967;92:1947-1950. Rady MY et al. Ann Emerg Med 1994;24:685-690.'},
 {id:'lactato',n:'Aclaramiento de lactato',c:'Urgencias',d:'Respuesta a la reanimación',k:'depuracion lactato sepsis choque',
  items:[{id:'a',q:'Lactato inicial',u:'mmol/L',min:.3,max:40},{id:'b',q:'Lactato de control',u:'mmol/L',min:.1,max:40}],
- calc(v){const x=Math.round((v.a-v.b)/v.a*100);return{v:r(x),u:'%',n:x<0?3:x<10?2:0,t:x<0?'El lactato subió':x<10?'Aclaramiento insuficiente':'Aclaramiento adecuado',x:x<10?'Reevalúe perfusión, volumen y foco.':v.b>2?'Va bajando, pero sigue por encima de 2 mmol/L.':'Lactato de control en 2 mmol/L o menos.'}},
+ calc(v){const x=Math.round((v.a-v.b)/v.a*100);return{v:r(x),u:'%',n:x<0?3:x<10?2:0,t:x<0?'El lactato subió':x<10?'Aclaramiento insuficiente':'Aclaramiento adecuado',x:x<10?'Reevalúa perfusión, volumen y foco.':v.b>2?'Va bajando, pero sigue por encima de 2 mmol/L.':'Lactato de control en 2 mmol/L o menos.'}},
  notas:['El corte de 10% se validó con controles a las 2 a 6 horas.','En falla hepática o con adrenalina, el lactato puede no reflejar hipoperfusión.'],ref:'Nguyen HB et al. Crit Care Med 2004;32:1637-1642. Jones AE et al. JAMA 2010;303:739-746.'},
 {id:'light',n:'Criterios de Light',c:'Neumología',d:'Exudado o trasudado en derrame pleural',k:'derrame pleural toracocentesis ldh proteinas',
- items:[{id:'pp',q:'Proteínas en líquido pleural',u:'g/dL',min:.1,max:12},{id:'ps',q:'Proteínas séricas',u:'g/dL',min:2,max:14},{id:'lp',q:'LDH en líquido pleural',u:'U/L',min:5,max:50000},{id:'ls',q:'LDH sérica',u:'U/L',min:30,max:20000},{id:'ln',q:'Límite superior normal de LDH sérica',u:'U/L',min:100,max:700,h:'Use el valor de su laboratorio.'}],
- calc(v){const a=v.pp/v.ps,b=v.lp/v.ls,c=v.lp/v.ln,k=[a>.5,b>.6,c>2/3],s=k.filter(Boolean).length,m=x=>x?'cumple':'no cumple';return{v:s,u:'de 3 criterios',n:s?2:0,t:s?'Exudado':'Trasudado',x:s?'Basta un criterio. Busque infección, malignidad, TEP o enfermedad autoinmune.':'Orienta a insuficiencia cardíaca, cirrosis o síndrome nefrótico.',l:[['Proteínas pleural/sérica',r(a,2)+', '+m(k[0])],['LDH pleural/sérica',r(b,2)+', '+m(k[1])],['LDH pleural/límite normal',r(c,2)+', '+m(k[2])]]}},
+ items:[{id:'pp',q:'Proteínas en líquido pleural',u:'g/dL',min:.1,max:12},{id:'ps',q:'Proteínas séricas',u:'g/dL',min:2,max:14},{id:'lp',q:'LDH en líquido pleural',u:'U/L',min:5,max:50000},{id:'ls',q:'LDH sérica',u:'U/L',min:30,max:20000},{id:'ln',q:'Límite superior normal de LDH sérica',u:'U/L',min:100,max:700,h:'Usa el valor de tu laboratorio.'}],
+ calc(v){const a=v.pp/v.ps,b=v.lp/v.ls,c=v.lp/v.ln,k=[a>.5,b>.6,c>2/3],s=k.filter(Boolean).length,m=x=>x?'cumple':'no cumple';return{v:s,u:'de 3 criterios',n:s?2:0,t:s?'Exudado':'Trasudado',x:s?'Basta un criterio. Busca infección, malignidad, TEP o enfermedad autoinmune.':'Orienta a insuficiencia cardíaca, cirrosis o síndrome nefrótico.',l:[['Proteínas pleural/sérica',r(a,2)+', '+m(k[0])],['LDH pleural/sérica',r(b,2)+', '+m(k[1])],['LDH pleural/límite normal',r(c,2)+', '+m(k[2])]]}},
  notas:['Clasifica como exudado cerca de 25% de los trasudados, sobre todo con diuréticos. Si la clínica sugiere trasudado, un gradiente de albúmina sérica menos pleural mayor de 1,2 g/dL lo apoya.'],ref:'Light RW et al. Ann Intern Med 1972;77:507-513.'},
 {id:'perc',n:'PERC',c:'Neumología',d:'Descartar TEP con probabilidad clínica baja',k:'tep embolia pulmonar dimero',rango:[0,8],
  items:[{id:'a',q:'Edad de 50 años o más',p:1},{id:'b',q:'Frecuencia cardíaca de 100 o más',p:1},{id:'c',q:'SpO₂ menor de 95% al aire ambiente',p:1},{id:'d',q:'Edema unilateral de pierna',p:1},{id:'e',q:'Hemoptisis',p:1},{id:'f',q:'Cirugía o trauma en las últimas 4 semanas',p:1},{id:'g',q:'TEP o TVP previa',p:1},{id:'h',q:'Uso de estrógenos',p:1}],
- bandas:[[0,0,'PERC negativo','Si su probabilidad clínica es baja (menos de 15%), TEP descartado sin dímero D.'],[8,2,'PERC positivo','No descarta TEP: siga con dímero D o imagen según la probabilidad.']],
- notas:['Úselo solo cuando su impresión clínica ya es de probabilidad baja. No sirve para confirmar TEP.','El corte de SpO₂ se definió cerca del nivel del mar.'],ref:'Kline JA et al. J Thromb Haemost 2008;6:772-780.'},
+ bandas:[[0,0,'PERC negativo','Si tu probabilidad clínica es baja (menos de 15%), TEP descartado sin dímero D.'],[8,2,'PERC positivo','No descarta TEP: sigue con dímero D o imagen según la probabilidad.']],
+ notas:['Úsalo solo cuando tu impresión clínica ya es de probabilidad baja. No sirve para confirmar TEP.','El corte de SpO₂ se definió cerca del nivel del mar.'],ref:'Kline JA et al. J Thromb Haemost 2008;6:772-780.'},
 {id:'psi',n:'PSI / Fine',c:'Neumología',d:'Gravedad de la neumonía, versión detallada',k:'nac neumonia port pneumonia severity index',
  items:[EDAD,SEXO,{id:'asilo',q:'Vive en hogar de ancianos',p:10},{id:'neo',q:'Neoplasia activa',p:30},{id:'hep',q:'Enfermedad hepática',p:20},{id:'icc',q:'Insuficiencia cardíaca',p:10},{id:'acv',q:'Enfermedad cerebrovascular',p:10},{id:'ren',q:'Enfermedad renal',p:10},{id:'men',q:'Alteración del estado mental',p:20},{id:'fr',q:'Frecuencia respiratoria de 30 o más',p:20},{id:'pas',q:'Presión sistólica < 90 mmHg',p:20},{id:'tem',q:'Temperatura < 35 °C, o de 40 °C o más',p:15},{id:'fc',q:'Frecuencia cardíaca de 125 o más',p:10},{id:'ph',q:'pH arterial < 7,35',p:30},{id:'bun',q:'BUN de 30 mg/dL o más',p:20},{id:'na',q:'Sodio < 130 mEq/L',p:20},{id:'glu',q:'Glucosa de 250 mg/dL o más',p:10},{id:'hto',q:'Hematocrito < 30%',p:10},{id:'po',q:'PaO₂ < 60 mmHg o SatO₂ < 90%',p:10},{id:'der',q:'Derrame pleural',p:10}],
  calc(v,s){const t=Math.round(s+v.edad-(v.sexo=='F'?10:0)),uno=v.edad<=50&&!['neo','hep','icc','acv','ren','men','fr','pas','tem','fc'].some(k=>v[k]);
   const e=uno?[0,'I','0,1%','Manejo ambulatorio.']:t<=70?[0,'II','0,6%','Manejo ambulatorio.']:t<=90?[1,'III','0,9 a 2,8%','Ambulatorio vigilado u observación corta.']:t<=130?[2,'IV','8 a 9%','Hospitalizar.']:[3,'V','27 a 29%','Hospitalizar y valorar UCI.'];
-  return{v:t,u:'puntos',n:e[0],t:'Clase '+e[1],x:`Mortalidad a 30 días: ${e[2]}. ${e[3]}${uno&&['ph','bun','na','glu','hto','po','der'].some(k=>v[k])?' Tiene hallazgos de laboratorio o imagen alterados: no decida solo con la clase.':''}`}},
+  return{v:t,u:'puntos',n:e[0],t:'Clase '+e[1],x:`Mortalidad a 30 días: ${e[2]}. ${e[3]}${uno&&['ph','bun','na','glu','hto','po','der'].some(k=>v[k])?' Tiene hallazgos de laboratorio o imagen alterados: no decidas solo con la clase.':''}`}},
  notas:['La clase I se asigna sin laboratorio: 50 años o menos, sin comorbilidades ni signos vitales alterados.','Pesa mucho la edad: puede subestimar la gravedad en jóvenes.'],ref:'Fine MJ et al. N Engl J Med 1997;336:243-250.'},
 {id:'bode',n:'Índice BODE',c:'Neumología',d:'Pronóstico en EPOC',k:'epoc copd vef1 caminata',rango:[0,10],
  items:[{id:'b',q:'Índice de masa corporal',o:[[0,'Más de 21 kg/m²'],[1,'21 kg/m² o menos']]},{id:'o',q:'VEF₁ (% del predicho)',o:ops(['65% o más','50 a 64%','36 a 49%','35% o menos'])},{id:'d',q:'Disnea (mMRC)',o:[[0,'0 a 1: con ejercicio intenso o al subir cuestas'],[1,'2: camina más lento que sus pares o se detiene en plano'],[2,'3: se detiene a los 100 m'],[3,'4: no sale de casa o se ahoga al vestirse']]},{id:'e',q:'Caminata de 6 minutos',o:ops(['350 m o más','250 a 349 m','150 a 249 m','149 m o menos'])}],
@@ -623,7 +683,7 @@ const T=[
 {id:'ranson',n:'Ranson',c:'Gastroenterología',d:'Gravedad de pancreatitis aguda, a las 48 horas',k:'pancreatitis',rango:[0,11],
  items:[{id:'a',q:'Al ingreso: edad > 55 años (biliar: > 70)',p:1},{id:'b',q:'Al ingreso: leucocitos > 16 000 (biliar: > 18 000)',p:1},{id:'c',q:'Al ingreso: glucosa > 200 mg/dL (biliar: > 220)',p:1},{id:'d',q:'Al ingreso: LDH > 350 U/L (biliar: > 400)',p:1},{id:'e',q:'Al ingreso: AST > 250 U/L',p:1},{id:'f',q:'A las 48 h: hematocrito bajó > 10 puntos',p:1},{id:'g',q:'A las 48 h: BUN subió > 5 mg/dL (biliar: > 2)',p:1},{id:'h',q:'A las 48 h: calcio < 8 mg/dL',p:1},{id:'i',q:'A las 48 h: PaO₂ < 60 mmHg (no aplica en biliar)',p:1},{id:'j',q:'A las 48 h: déficit de base > 4 (biliar: > 5)',p:1},{id:'k',q:'A las 48 h: secuestro de líquidos > 6 L (biliar: > 4)',p:1}],
  bandas:[[2,0,'Probablemente leve','Mortalidad cerca de 1%.'],[4,2,'Probablemente grave','Mortalidad cerca de 15%.'],[6,3,'Grave','Mortalidad cerca de 40%.'],[11,3,'Muy grave','Mortalidad cercana a 100% en la serie original.']],
- notas:['El puntaje solo está completo a las 48 horas. Al ingreso use BISAP.','La mortalidad viene de los años setenta; hoy es menor.'],ref:'Ranson JHC et al. Surg Gynecol Obstet 1974;139:69-81.'},
+ notas:['El puntaje solo está completo a las 48 horas. Al ingreso usa BISAP.','La mortalidad viene de los años setenta; hoy es menor.'],ref:'Ranson JHC et al. Surg Gynecol Obstet 1974;139:69-81.'},
 {id:'bisap',n:'BISAP',c:'Gastroenterología',d:'Gravedad de pancreatitis aguda, primeras 24 horas',k:'pancreatitis',rango:[0,5],
  items:[{id:'b',q:'BUN > 25 mg/dL',p:1},{id:'i',q:'Alteración del estado mental',p:1},{id:'s',q:'SIRS: 2 o más criterios',p:1},{id:'a',q:'Edad > 60 años',p:1},{id:'p',q:'Derrame pleural',p:1}],
  bandas:[[2,0,'Riesgo bajo','Mortalidad menor de 2%.'],[5,3,'Riesgo alto','Mortalidad de 5 a 20%. Vigilancia estrecha.']],
@@ -631,7 +691,7 @@ const T=[
 {id:'rockall',n:'Rockall completo',c:'Gastroenterología',d:'Sangrado digestivo alto, después de la endoscopia',k:'hda hemorragia digestiva',rango:[0,11],
  items:[{id:'a',q:'Edad',o:ops(['Menor de 60 años','60 a 79 años','80 años o más'])},{id:'s',q:'Choque',o:ops(['Sin choque: FC < 100 y PAS de 100 o más','Taquicardia: FC de 100 o más y PAS de 100 o más','Hipotensión: PAS < 100'])},{id:'c',q:'Comorbilidad',o:[[0,'Ninguna mayor'],[2,'Insuficiencia cardíaca, cardiopatía isquémica u otra mayor'],[3,'Falla renal, falla hepática o cáncer metastásico']]},{id:'d',q:'Diagnóstico endoscópico',o:ops(['Mallory-Weiss, o sin lesión ni estigmas','Cualquier otro diagnóstico','Cáncer digestivo alto'])},{id:'e',q:'Estigmas de sangrado reciente',o:[[0,'Ninguno o mancha oscura'],[2,'Sangre, coágulo adherido, vaso visible o sangrado activo']]}],
  bandas:[[2,0,'Riesgo bajo','Mortalidad cercana a 0%. Resangrado cerca de 5%.'],[4,1,'Riesgo intermedio','Mortalidad de 3 a 5%.'],[7,2,'Riesgo alto','Mortalidad de 11 a 27%.'],[11,3,'Riesgo muy alto','Mortalidad cerca de 41%.']],
- notas:['Para decidir al ingreso, antes de la endoscopia, use Glasgow-Blatchford.'],ref:'Rockall TA et al. Gut 1996;38:316-321.'},
+ notas:['Para decidir al ingreso, antes de la endoscopia, usa Glasgow-Blatchford.'],ref:'Rockall TA et al. Gut 1996;38:316-321.'},
 {id:'silverman',n:'Silverman-Andersen',c:'Pediatría',d:'Dificultad respiratoria en el recién nacido',k:'neonato aleteo quejido tiraje',rango:[0,10],
  items:[{id:'a',q:'Movimientos toracoabdominales',o:ops(['Rítmicos y sincronizados','Tórax inmóvil, abdomen en movimiento','Disociación (balanceo)'])},{id:'b',q:'Tiraje intercostal',o:ops(['Ausente','Apenas visible','Marcado'])},{id:'c',q:'Retracción xifoidea',o:ops(['Ausente','Apenas visible','Marcada'])},{id:'d',q:'Aleteo nasal',o:ops(['Ausente','Mínimo','Marcado'])},{id:'e',q:'Quejido espiratorio',o:ops(['Ausente','Audible con estetoscopio','Audible sin estetoscopio'])}],
  bandas:[[0,0,'Sin dificultad respiratoria',''],[3,1,'Dificultad leve',''],[6,2,'Dificultad moderada','Valorar soporte respiratorio.'],[10,3,'Dificultad grave','Valorar soporte ventilatorio inmediato.']],
@@ -644,15 +704,21 @@ const T=[
  items:[{id:'a',q:'Postura',o:ops(['Totalmente extendida','Flexión leve de caderas y rodillas','Flexión moderada de piernas','Piernas flexionadas y abiertas, algo de flexión de brazos','Flexión completa'])},{id:'b',q:'Ventana cuadrada (muñeca)',o:[[-1,'Más de 90°'],[0,'90°'],[1,'60°'],[2,'45°'],[3,'30°'],[4,'0°']]},{id:'c',q:'Rebote del brazo',o:ops(['180°, sin rebote','140 a 180°','110 a 140°','90 a 110°','Menos de 90°'])},{id:'d',q:'Ángulo poplíteo',o:[[-1,'180°'],[0,'160°'],[1,'140°'],[2,'120°'],[3,'100°'],[4,'90°'],[5,'Menos de 90°']]},{id:'e',q:'Signo de la bufanda: el codo llega a',o:[[-1,'Más allá del lado opuesto, sin resistencia'],[0,'Línea axilar opuesta'],[1,'Pezón opuesto'],[2,'Línea media'],[3,'Pezón del mismo lado'],[4,'No pasa la línea axilar del mismo lado']]},{id:'f',q:'Talón a la oreja: llega a',o:[[-1,'La oreja'],[0,'La nariz'],[1,'El mentón'],[2,'La línea de los pezones'],[3,'El ombligo'],[4,'El pliegue inguinal']]},
  {id:'g',q:'Piel',o:[[-1,'Pegajosa, friable, transparente'],[0,'Gelatinosa, roja, translúcida'],[1,'Lisa, rosada, venas visibles'],[2,'Descamación superficial o rash, pocas venas'],[3,'Agrietada, zonas pálidas, venas raras'],[4,'Apergaminada, grietas profundas, sin vasos'],[5,'Coriácea, agrietada, arrugada']]},{id:'h',q:'Lanugo',o:[[-1,'Ninguno'],[0,'Escaso'],[1,'Abundante'],[2,'Fino'],[3,'Zonas sin lanugo'],[4,'Casi sin lanugo']]},{id:'i',q:'Superficie plantar',o:[[-1,'Talón a dedo de 40 a 50 mm'],[0,'Más de 50 mm, sin pliegues'],[1,'Marcas rojas tenues'],[2,'Solo pliegue transverso anterior'],[3,'Pliegues en los 2/3 anteriores'],[4,'Pliegues en toda la planta']]},{id:'j',q:'Mama',o:[[-1,'Imperceptible'],[0,'Apenas perceptible'],[1,'Areola plana, sin botón'],[2,'Areola punteada, botón de 1 a 2 mm'],[3,'Areola elevada, botón de 3 a 4 mm'],[4,'Areola completa, botón de 5 a 10 mm']]},{id:'l',q:'Ojo y oreja',o:[[-1,'Párpados fusionados, fusión laxa'],[0,'Párpados abiertos; pabellón plano, queda doblado'],[1,'Pabellón poco curvo, blando, rebote lento'],[2,'Pabellón bien curvo, blando, rebote rápido'],[3,'Formado y firme, rebote instantáneo'],[4,'Cartílago grueso, oreja rígida']]},{id:'m',q:'Genitales (niño / niña)',o:[[-1,'Escroto plano y liso / clítoris prominente, labios planos'],[0,'Escroto vacío, arrugas tenues / clítoris prominente, labios menores pequeños'],[1,'Testes en canal alto, arrugas raras / clítoris prominente, labios menores creciendo'],[2,'Testes descendiendo, pocas arrugas / labios mayores y menores iguales'],[3,'Testes abajo, buenas arrugas / labios mayores grandes, menores pequeños'],[4,'Testes péndulos, arrugas profundas / mayores cubren clítoris y menores']]}],
  calc(v,s){const w=(2*s+120)/5,d=Math.round(w*7),z=Math.floor(d/7);return{v:z+'+'+d%7,u:'semanas + días',n:z<32?3:z<37?1:z>=42?1:0,t:z<28?'Extremadamente prematuro':z<32?'Muy prematuro':z<34?'Prematuro moderado':z<37?'Prematuro tardío':z<42?'A término':'Postérmino',x:'Margen de error cercano a 2 semanas.',l:[['Puntos',s+' (de −10 a 50)']]}},
- notas:['En prematuros extremos, hágalo en las primeras 12 horas.','Dos casos de prematuridad extrema valen −2 y no están en la lista: talón a dedo menor de 40 mm y párpados con fusión firme. Reste un punto más si aplican.'],ref:'Ballard JL et al. J Pediatr 1991;119:417-423.'},
+ notas:['En prematuros extremos, hazlo en las primeras 12 horas.','Dos casos de prematuridad extrema valen −2 y no están en la lista: talón a dedo menor de 40 mm y párpados con fusión firme. Resta un punto más si aplican.'],ref:'Ballard JL et al. J Pediatr 1991;119:417-423.'},
 {id:'feurea',n:'Fracción excretada de urea',c:'Nefrología',d:'Lesión renal aguda en quien usa diuréticos',k:'feurea prerrenal necrosis tubular lra diuretico',
- items:[{id:'uu',q:'Nitrógeno ureico urinario',u:'mg/dL',min:1,max:3000,h:'Use las mismas unidades en orina y sangre: ambos nitrógeno ureico o ambos urea.'},{id:'uc',q:'Creatinina urinaria',u:'mg/dL',min:1,max:600},BUN,CR],
- calc(v){const f=Math.round(v.uu*v.cr/(v.bun*v.uc)*1e3)/10;return{v:r(f,1),u:'%',n:f<=35?1:f<=50?0:2,t:f<=35?'Sugiere causa prerrenal':f<=50?'Indeterminada':'Sugiere causa intrínseca',x:'Interprétela con la clínica y el sedimento urinario.'}},
+ items:[{id:'uu',q:'Nitrógeno ureico urinario',u:'mg/dL',min:1,max:3000,h:'Se usa la misma unidad que en el BUN de sangre.'},{id:'uc',q:'Creatinina urinaria',u:'mg/dL',min:1,max:600},BUN,CR],
+ calc(v){const f=Math.round(v.uu*v.cr/(v.bun*v.uc)*1e3)/10;return{v:r(f,1),u:'%',n:f<=35?1:f<=50?0:2,t:f<=35?'Sugiere causa prerrenal':f<=50?'Indeterminada':'Sugiere causa intrínseca',x:'Interprétala con la clínica y el sedimento urinario.'}},
  notas:['Se prefiere sobre la FENa si el paciente recibió diuréticos.','Pierde valor con sepsis, dieta alta en proteínas o diuresis osmótica.'],ref:'Carvounis CP et al. Kidney Int 2002;62:2223-2229.'},
 {id:'kdigo',n:'KDIGO: lesión renal aguda',c:'Nefrología',d:'Estadio por creatinina y diuresis',k:'lra ira aki insuficiencia renal aguda',
  items:[{id:'b',q:'Creatinina basal',u:'mg/dL',min:.1,max:20,h:'La previa conocida más baja y reciente.'},{...CR,q:'Creatinina actual'},{id:'u',q:'Diuresis',sinPts:1,o:[[0,'0,5 mL/kg/h o más, o sin dato'],[1,'Menos de 0,5 mL/kg/h por 6 a 12 horas'],[2,'Menos de 0,5 mL/kg/h por 12 horas o más'],[3,'Menos de 0,3 mL/kg/h por 24 horas, o anuria por 12 horas']]},{id:'h',q:'La creatinina subió 0,3 mg/dL o más en 48 horas',p:1,sinPts:1},{id:'t',q:'En terapia de reemplazo renal',p:1,sinPts:1}],
- calc(v){const q=Math.round(v.cr/v.b*100)/100,lra=q>=1.5||v.h;const c=v.t?3:!lra?0:q>=3||v.cr>=4?3:q>=2?2:1,e=Math.max(c,v.u);return{v:e||'No',u:e?'estadio':'cumple criterios',n:e,t:e?`LRA estadio ${e}`:'Sin criterios de LRA',x:e==3?'Valore indicación de diálisis e interconsulta a nefrología.':e?'Busque la causa, ajuste fármacos y evite nefrotóxicos.':'Repita la creatinina si persiste la sospecha.',l:[['Creatinina actual/basal',r(q,2)+' veces'],['Por creatinina',c||'0'],['Por diuresis',v.u||'0']]}},
- notas:['El aumento de 1,5 veces debe haber ocurrido en los últimos 7 días.','Se toma el peor de los dos criterios.'],ref:'KDIGO, guía de lesión renal aguda. Kidney Int Suppl 2012;2:1-138.'}
+ calc(v){const q=Math.round(v.cr/v.b*100)/100,lra=q>=1.5||v.h;const c=v.t?3:!lra?0:q>=3||v.cr>=4?3:q>=2?2:1,e=Math.max(c,v.u);return{v:e||'No',u:e?'estadio':'cumple criterios',n:e,t:e?`LRA estadio ${e}`:'Sin criterios de LRA',x:e==3?'Valora indicación de diálisis e interconsulta a nefrología.':e?'Busca la causa, ajusta fármacos y evita nefrotóxicos.':'Repite la creatinina si persiste la sospecha.',l:[['Creatinina actual/basal',r(q,2)+' veces'],['Por creatinina',c||'0'],['Por diuresis',v.u||'0']]}},
+ notas:['El aumento de 1,5 veces debe haber ocurrido en los últimos 7 días.','Se toma el peor de los dos criterios.'],ref:'KDIGO, guía de lesión renal aguda. Kidney Int Suppl 2012;2:1-138.'},
+{id:'osmef',n:'Osmolaridad efectiva',c:'Medio interno',d:'Tonicidad, con sodio y glucosa',k:'osmolalidad tonicidad estado hiperosmolar ehh cetoacidosis diabetes hiperglicemia sodio',
+ items:[NA,GLU],
+ calc(v){const e=2*v.na+v.glu/18,s=Math.round(e);return{v:s,u:'mOsm/kg',n:s>320?3:s>300?2:s>295||s<275?1:0,t:s>300?'Hipertonicidad':s>295?'Levemente elevada':s<275?'Hipotonicidad':'Normal',
+  x:s>300&&v.glu>=600?'Cumple los criterios de glucosa y osmolaridad del estado hiperosmolar. Faltan pH, bicarbonato y cetonas.':s>320?'Suele acompañarse de alteración de conciencia.':s>300?'Busca déficit de agua o hiperglicemia.':s<275?'El agua entra a las células: riesgo de edema cerebral.':'Referencia: 275 a 295 mOsm/kg.',l:[['Aporte del sodio (2 × Na)',r(2*v.na)],['Aporte de la glucosa',r(v.glu/18,1)]]}},
+ notas:['Estado hiperosmolar hiperglicémico, consenso de 2024: glucosa de 600 mg/dL o más y osmolaridad efectiva mayor de 300, o total mayor de 320. Antes el corte de la efectiva era 320.','Si hay alteración de conciencia con menos de 320, busca otra causa.','Usa el sodio medido, no el corregido.'],
+ ref:'Umpierrez GE et al. Consenso de crisis hiperglicémicas en adultos. Diabetes Care 2024;47:1257-1275.'}
 ];
 
 /* Textos de estudio: i = puntos de corte (solo si la escala no los trae en "bandas"), f = fórmula, w = por qué */
@@ -687,6 +753,7 @@ winter:{i:[['Dentro del rango','Compensación adecuada'],['PaCO₂ mayor','Acido
 nacorr:{i:[['Menos de 135','Hiponatremia verdadera'],['135 a 145','Hiponatremia por dilución, explicada por la glucosa'],['Más de 145','Déficit importante de agua']],f:'Na + 1,6 × (glucosa − 100) / 100\nCon factor de Hillier: 2,4',w:'Sin insulina la glucosa se queda fuera de la célula y arrastra agua por ósmosis. Ese agua diluye el sodio, que volverá a subir al corregir la glucosa.'},
 cacorr:{i:[['Menos de 8,5','Bajo'],['8,5 a 10,5','Normal'],['Más de 10,5','Alto'],['14 o más','Hipercalcemia grave']],f:'Ca + 0,8 × (4 − albúmina)',w:'Cerca de 40% del calcio viaja unido a albúmina, pero solo el ionizado actúa. Si baja la albúmina, baja el calcio total sin que cambie el ionizado. La alcalosis hace lo contrario: baja el ionizado con total normal.'},
 osm:{i:[['275 a 295','Normal'],['320 o más','Compatible con estado hiperosmolar si la glucosa es alta'],['Brecha osmolar > 10','Osmoles no medidos: alcoholes']],f:'2 × Na + glucosa / 18 + BUN / 2,8\nEfectiva: 2 × Na + glucosa / 18\nBrecha: medida − calculada',w:'El sodio se multiplica por 2 para contar sus aniones. La urea cruza membranas y no mueve agua, por eso no entra en la efectiva.'},
+osmef:{i:[['275 a 295','Normal'],['Más de 300','Criterio de estado hiperosmolar, si la glucosa es de 600 o más'],['Más de 320','Suele haber alteración de conciencia'],['Menos de 275','Hipotonicidad']],f:'2 × Na + glucosa / 18\nCon glucosa en mmol/L: 2 × Na + glucosa',w:'Solo cuentan los osmoles que no cruzan la membrana con libertad, porque son los que mueven agua. La urea entra y sale de la célula, así que sube la osmolaridad total pero no la efectiva. Por eso un paciente urémico puede tener osmolaridad alta sin deshidratación celular.'},
 agua:{i:[['Más de 145','Hipernatremia'],['160 o más','Grave']],f:'Agua corporal total = peso × factor\nHombre 0,6; mujer 0,5; mayores 0,5 y 0,45; niños 0,6\nDéficit = agua total × (Na / 140 − 1)',w:'La hipernatremia casi siempre es falta de agua, no exceso de sal. El cerebro se adapta en días acumulando osmoles; si se corrige rápido, el agua entra a la neurona y causa edema.'},
 fena:{i:[['Menos de 1%','Prerrenal'],['1 a 2%','Indeterminada'],['Más de 2%','Necrosis tubular aguda']],f:'(Na orina × Cr sérica) / (Na sérico × Cr orina) × 100',w:'Con poco flujo, la aldosterona y la angiotensina II hacen que un túbulo sano retenga casi todo el sodio. Si el túbulo está dañado, el sodio se pierde.'},
 feurea:{i:[['35% o menos','Prerrenal'],['35 a 50%','Indeterminada'],['Más de 50%','Intrínseca']],f:'(urea orina × Cr sérica) / (urea sérica × Cr orina) × 100',w:'La urea se reabsorbe sobre todo en el túbulo proximal, donde los diuréticos de asa y tiazidas no actúan. Por eso resiste mejor su efecto que el sodio.'},
@@ -723,12 +790,12 @@ const CAUSAS={
 function gaso({ph,co,b,na,cl,alb,po,fi,pb,edad,evo}){
   const f=(x,d=1)=>r(x,d),R={al:[],pasos:[],dx:[],causas:[]};
   const calc=6.1+Math.log10(b/(.0307*co)),dif=Math.abs(calc-ph);R.phc=calc;
-  if(dif>.1)return{...R,imposible:true,al:[`Con esa PaCO₂ y ese HCO₃ el pH debería ser cercano a ${f(calc,2)}. Al menos uno de los tres valores está mal: revíselos.`]};
-  if(dif>.04)R.al.push(`Los valores no concuerdan del todo: el pH calculado es ${f(calc,2)}. Verifique que los copió bien.`);
+  if(dif>.1)return{...R,imposible:true,al:[`Con esa PaCO₂ y ese HCO₃ el pH debería ser cercano a ${f(calc,2)}. Al menos uno de los tres valores está mal: revísalos.`]};
+  if(dif>.04)R.al.push(`Los valores no concuerdan del todo: el pH calculado es ${f(calc,2)}. Verifica que los copió bien.`);
   const acid=ph<7.35,alk=ph>7.45,bajo=b<22,alto=b>26,hipo=co<35,hiper=co>45,add=x=>{if(!R.dx.includes(x))R.dx.push(x)};
   R.estado=acid?'Acidemia':alk?'Alcalemia':'pH normal';
   R.n=ph<7.2||ph>7.6?3:acid||alk?2:0;
-  if(ph<7.2||ph>7.6)R.al.push('pH en rango crítico: avise de inmediato al médico a cargo.');
+  if(ph<7.2||ph>7.6)R.al.push('pH en rango crítico: avisa de inmediato al médico a cargo.');
   R.pasos.push(['pH',`${f(ph,2)}: ${acid?'menor de 7,35, hay acidemia':alk?'mayor de 7,45, hay alcalemia':'entre 7,35 y 7,45, normal'}.`]);
   let p=null,doble=false;
   if(acid){if(bajo&&hiper){p='am';doble='ar'}else if(bajo)p='am';else if(hiper)p='ar'}
@@ -738,7 +805,7 @@ function gaso({ph,co,b,na,cl,alb,po,fi,pb,edad,evo}){
     if(!p)p=bajo?'am':alto?'lm':hiper?'ar':'lr'}
   R.p=p;
   const co2t=hipo?'baja':hiper?'alta':'normal',hct=bajo?'bajo':alto?'alto':'normal';
-  if(!p)R.pasos.push(['Trastorno primario',bajo||alto||hipo||hiper?'La PaCO₂ y el HCO₃ no explican el pH medido. Revise los valores o repita la muestra.':acid||alk?'PaCO₂ y HCO₃ están dentro de lo normal. Cambio leve, en el límite.':'PaCO₂ y HCO₃ normales. No hay trastorno evidente.']);
+  if(!p)R.pasos.push(['Trastorno primario',bajo||alto||hipo||hiper?'La PaCO₂ y el HCO₃ no explican el pH medido. Revisa los valores o repite la muestra.':acid||alk?'PaCO₂ y HCO₃ están dentro de lo normal. Cambio leve, en el límite.':'PaCO₂ y HCO₃ normales. No hay trastorno evidente.']);
   else if(doble)R.pasos.push(['Trastorno primario',`PaCO₂ ${co2t} y HCO₃ ${hct}: los dos empujan el pH hacia el mismo lado. Hay dos trastornos a la vez.`]);
   else{const met=p=='am'||p=='lm';R.pasos.push(['Trastorno primario',`PaCO₂ ${co2t}, HCO₃ ${hct}. ${acid||alk?'El que explica':'El pH está del lado '+(p=='am'||p=='ar'?'ácido':'alcalino')+'; el que explica'} el pH es ${met?'el HCO₃: origen metabólico':'la PaCO₂: origen respiratorio'}.`])}
   if(p)add(p);if(doble)add(doble);
@@ -748,7 +815,7 @@ function gaso({ph,co,b,na,cl,alb,po,fi,pb,edad,evo}){
     if(!ok&&co>hi)add('ar');if(!ok&&co<lo)add('lr');
     R.comp={v:'PaCO₂',u:'mmHg',med:co,esp:[['Esperada',lo,hi]],f:am?`Winter: 1,5 × ${f(b)} + 8 ± 2`:`40 + 0,7 × (${f(b)} − 24) ± 5${e+5>55?', con tope de 55':''}`,ok,
       t:leve?'Cambio leve, compensación no valorable':ok?'Compensación respiratoria adecuada':co>hi?(am?'Compensación insuficiente':'PaCO₂ mayor de la esperada'):(am?'PaCO₂ menor de la esperada':'Compensación insuficiente'),
-      x:leve?'El HCO₃ cambió muy poco y la PaCO₂ es normal. La fórmula no es confiable en este rango: no la use para diagnosticar un segundo trastorno.':ok?'La PaCO₂ está donde debe: el pulmón responde bien y no hay un segundo trastorno respiratorio.':co>hi?'La PaCO₂ es más alta de lo esperado: hay acidosis respiratoria agregada.'+(!hiper?` No está sobre 45, pero es alta para este HCO₃.`:'')+(am?' El paciente no ventila lo suficiente; vigile fatiga.':''):'La PaCO₂ es más baja de lo esperado: hay alcalosis respiratoria agregada.'+(!hipo?' No está bajo 35, pero es baja para este HCO₃.':'')};
+      x:leve?'El HCO₃ cambió muy poco y la PaCO₂ es normal. La fórmula no es confiable en este rango: no la uses para diagnosticar un segundo trastorno.':ok?'La PaCO₂ está donde debe: el pulmón responde bien y no hay un segundo trastorno respiratorio.':co>hi?'La PaCO₂ es más alta de lo esperado: hay acidosis respiratoria agregada.'+(!hiper?` No está sobre 45, pero es alta para este HCO₃.`:'')+(am?' El paciente no ventila lo suficiente; vigila fatiga.':''):'La PaCO₂ es más baja de lo esperado: hay alcalosis respiratoria agregada.'+(!hipo?' No está bajo 35, pero es baja para este HCO₃.':'')};
   }else if(p){
     const ar=p=='ar',D=ar?co-40:40-co,s=ar?1:-1;
     const A=[24+s*(ar?.1:.2)*D-2,24+s*(ar?.1:.2)*D+2],C=ar?[24+.35*D-2,24+.4*D+2]:[24-.5*D-2,24-.4*D+2];
@@ -758,16 +825,16 @@ function gaso({ph,co,b,na,cl,alb,po,fi,pb,edad,evo}){
     else if(b>max+1e-9){add('lm');ok=false;t='HCO₃ mayor del esperado';x='Hay más bicarbonato del que corresponde: hay alcalosis metabólica agregada.'}
     else{ok=true;
       if(evo){t='Compensación renal adecuada';x=`El HCO₃ es el esperado para un cuadro ${evo=='a'?'agudo':'crónico'}.`;R.fase=evo=='a'?'aguda':'crónica'}
-      else if(iA&&iC){t='Compatible con aguda o crónica';x='El cambio es pequeño y los rangos se superponen. Defínalo con la historia.'}
+      else if(iA&&iC){t='Compatible con aguda o crónica';x='El cambio es pequeño y los rangos se superponen. Defínelo con la historia.'}
       else if(iA){t='Compatible con cuadro agudo';x='El riñón todavía no ha compensado: tarda de 3 a 5 días.';R.fase='aguda'}
       else if(iC){t='Compatible con cuadro crónico';x='El HCO₃ corresponde a compensación renal completa.';R.fase='crónica'}
-      else{t='Entre agudo y crónico';x=ar?'Compensación renal en curso, o un cuadro agudo sobre uno crónico. Pregunte por EPOC y compare con gases previos.':'Compensación renal en curso.'}}
+      else{t='Entre agudo y crónico';x=ar?'Compensación renal en curso, o un cuadro agudo sobre uno crónico. Pregunta por EPOC y compara con gases previos.':'Compensación renal en curso.'}}
     R.comp={v:'HCO₃',u:'mEq/L',med:b,esp:evo?[[evo=='a'?'Si es agudo':'Si es crónico',min,max]]:[['Si es agudo',...A],['Si es crónico',...C]],
       f:ar?'Agudo: sube 1 por cada 10 mmHg de PaCO₂. Crónico: 3,5 a 4. Margen de ± 2':'Agudo: baja 2 por cada 10 mmHg de PaCO₂. Crónico: 4 a 5. Margen de ± 2',ok,t,x,resp:true};
   }
   if(R.comp){R.pasos.push(['Compensación',`${R.comp.v} ${R.comp.resp?'medido':'medida'}: ${f(R.comp.med)}. ${R.comp.esp.map(e=>`${e[0]}: ${f(e[1])} a ${f(e[2])}`).join('. ')}. ${R.comp.t}.`]);
     if(R.dx.length==1){const iAmb=R.comp.resp&&!R.fase,otro=p=='am'||p=='lm'?hipo||hiper:bajo||alto;R.clas=!acid&&!alk?'Compensada':otro&&R.fase!='aguda'?'Parcialmente compensada':p=='am'||p=='lm'||iAmb?null:'No compensada'}
-    if(!acid&&!alk&&(hipo||hiper)&&(bajo||alto)&&R.dx.length==1)R.al.push('Un pH normal con PaCO₂ y HCO₃ alterados también puede ser un trastorno mixto: la compensación rara vez normaliza el pH. Decida con la clínica.')}
+    if(!acid&&!alk&&(hipo||hiper)&&(bajo||alto)&&R.dx.length==1)R.al.push('Un pH normal con PaCO₂ y HCO₃ alterados también puede ser un trastorno mixto: la compensación rara vez normaliza el pH. Decide con la clínica.')}
   // brecha aniónica
   if(na!=null&&cl!=null){
     const g=na-cl-b,c=alb!=null?g+2.5*(4-alb):g,el=c>12;let t=`${f(c)} mEq/L${alb!=null?' corregida por albúmina':''}: ${el?'elevada':'no elevada'}.`;R.ag=[['Brecha aniónica',f(g)+' mEq/L']];if(alb!=null)R.ag.push(['Corregida por albúmina',f(c)+' mEq/L']);
@@ -779,18 +846,18 @@ function gaso({ph,co,b,na,cl,alb,po,fi,pb,edad,evo}){
         else t+=` Delta-delta ${f(d,2)}, entre 1 y 2: brecha elevada pura.`}
       else if(!el)t+=' La acidosis metabólica es hiperclorémica.'}
     else if(c>16){add('am');R.agE=true;R.oculta=true;if(p==null)add('lm');t+=' Aunque el HCO₃ no lo muestre, hay una acidosis metabólica oculta.'}
-    else if(el)t+=' Elevación leve: repita y correlacione con lactato y cetonas.';
+    else if(el)t+=' Elevación leve: repite y correlaciona con lactato y cetonas.';
     R.pasos.push(['Brecha aniónica',t])}
-  else if(R.dx.includes('am'))R.pasos.push(['Brecha aniónica','Falta. Agregue sodio y cloro para saber si es de brecha elevada o hiperclorémica.']);
+  else if(R.dx.includes('am'))R.pasos.push(['Brecha aniónica','Falta. Agrega sodio y cloro para saber si es de brecha elevada o hiperclorémica.']);
   // oxigenación
   if(po!=null&&fi!=null){
     const P=pb,F=fi/100,PA=F*(P-47)-co/.8,g=pb!=null?Math.round(PA-po):null,pf=Math.round(po/F),e=edad!=null?Math.round(edad/4+4):null;
     const ins=po<60;let t=ins?`PaO₂ menor de 60 mmHg: insuficiencia respiratoria tipo ${hiper?'II (con hipercapnia)':'I (sin hipercapnia)'}. `:'PaO₂ de 60 mmHg o más. ';
-    if(g==null&&fi<=21.5)t+='Para el gradiente A-a, elija la presión barométrica de donde está.';
-    else if(g!=null&&g<-10)t+='El gradiente da negativo: revise FiO₂ y presión barométrica.';
-    else if(fi<=21.5)t+=`Gradiente A-a de ${f(g,0)} mmHg${e!=null?`, esperado hasta ${f(e,0)}: ${g>e?'aumentado, el problema está en el pulmón o su circulación':hiper?'normal, orienta a hipoventilación':'normal'}`:'. Agregue la edad para saber si es normal'}.`;
+    if(g==null&&fi<=21.5)t+='Para el gradiente A-a, elige la presión barométrica de donde está.';
+    else if(g!=null&&g<-10)t+='El gradiente da negativo: revisa FiO₂ y presión barométrica.';
+    else if(fi<=21.5)t+=`Gradiente A-a de ${f(g,0)} mmHg${e!=null?`, esperado hasta ${f(e,0)}: ${g>e?'aumentado, el problema está en el pulmón o su circulación':hiper?'normal, orienta a hipoventilación':'normal'}`:'. Agrega la edad para saber si es normal'}.`;
     else t+=`PaO₂/FiO₂ de ${f(pf,0)}${pf<=300?': oxigenación alterada':''}.`;
-    R.ox=[['PaO₂/FiO₂',f(pf,0)+' mmHg'],...(g==null||g<-10?[]:[['Gradiente A-a',f(g,0)+' mmHg']])];if(ins)R.al.push(`Insuficiencia respiratoria tipo ${hiper?'II':'I'}: valore oxígeno${hiper?' titulado y soporte ventilatorio':''}.`);
+    R.ox=[['PaO₂/FiO₂',f(pf,0)+' mmHg'],...(g==null||g<-10?[]:[['Gradiente A-a',f(g,0)+' mmHg']])];if(ins)R.al.push(`Insuficiencia respiratoria tipo ${hiper?'II':'I'}: valora oxígeno${hiper?' titulado y soporte ventilatorio':''}.`);
     R.pasos.push(['Oxigenación',t])}
   if(R.dx.length>1)R.clas=null;
   // título
@@ -827,30 +894,30 @@ const IC={
 'General':'<path d="M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v0"/>',
 lista:'<path d="M4 6h16M4 12h16M4 18h10"/>',casa:'<path d="M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z"/>',persona:'<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.5-4 3.500-6 7.500-6s7 2 7.500 6"/>',diana:'<path d="M4 20l1-4L16 5l3 3L8 19zM13.500 7.500l3 3"/>',caso:'<path d="M6 4h12v17H6zM9 2.500h6V6H9zM9 11h6M9 15h4"/>',onda:'<path d="M2.500 13H7l2-3 2 6 2.500-12L16 17l1.500-4h4"/>',gas:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.800 3h10.400A2 2 0 0 0 19 18l-5-9V3M7.500 14.500h9"/>',tubo:'<path d="M8 3h8M9.500 3v14.500a2.500 2.500 0 0 0 5 0V3M9.500 11h5"/>',estrella:'<path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/>'};
 
-const leeNum=(x,min,max)=>{const s=String(x??'').trim().replace(',','.');if(!s)return null;const n=/^\d*\.?\d+$|^\d+\.$/.test(s)?Number(s):NaN;return Number.isNaN(n)?{e:'Escriba solo un número.'}:n<min||n>max?{e:`se acepta de ${coma(min)} a ${coma(max)}`}:n};
-function evalua(t,crudo){
+const leeNum=(x,min,max)=>{const s=String(x??'').trim().replace(',','.');if(!s)return null;const n=/^\d*\.?\d+$|^\d+\.$/.test(s)?Number(s):NaN;return Number.isNaN(n)?{e:'Escribe solo un número.'}:n<min||n>max?{e:`se acepta de ${coma(min)} a ${coma(max)}`}:n};
+function evalua(t,crudo,ks={}){
   const v={},err={};let suma=0,faltan=0;
   for(const i of t.items){const x=crudo[i.id];
     if(i.o){if(x==null){faltan++;continue}const p=i.o[x][0];v[i.id]=p;if(!i.sinPts)suma+=p}
     else if(i.p!=null){v[i.id]=x?i.p:0;if(!i.sinPts)suma+=v[i.id]}
     else if(i.fecha){if(!x){faltan++;continue}const[a,m,d]=x.split('-').map(Number);v[i.id]=Date.UTC(a,m-1,d)}
-    else{const n=leeNum(x,i.min,i.max);if(n==null){if(!i.opc)faltan++;continue}
-      if(n.e){err[i.id]=n.e.startsWith('se')?`Revise el valor: ${n.e} ${i.u}.`:n.e;continue}v[i.id]=n}}
+    else{const n=leeCampo(i,x,ks);if(n==null){if(!i.opc)faltan++;continue}if(n.e){err[i.id]=n.e;continue}v[i.id]=n}}
   if(faltan||Object.keys(err).length)return{err,faltan};
   let R;if(t.calc)R=t.calc(v,suma);else{const b=t.bandas.find(b=>suma<=b[0]);R={v:suma,n:b[1],t:b[2],x:b[3]}}
-  return{err,faltan:0,R}}
+  return{err,faltan:0,R,v}}
 
 /* ---------- Panel: buscar, áreas, favoritas ---------- */
 const boton=id=>{const on=favs.includes(id),n=T.find(t=>t.id==id).n;return`<button class="estrella" data-fav="${id}" aria-pressed="${on}" aria-label="${n}: favorita">${on?'★':'☆'}</button>`};
 const fila=t=>`<div class="fila" data-fila="${t.id}"><a href="#${t.id}"><b>${t.n}</b><span>${t.d}</span></a>${boton(t.id)}</div>`;
 const grupo=(h,l)=>l.length?`<section class="grupo"><h2>${h}</h2>${l.map(fila).join('')}</section>`:'';
-const ABG='<a class="abg" href="#gasometria"><b>Gasometría arterial</b><span>Escriba pH, PaCO₂ y HCO₃ para ver el trastorno y su compensación.</span></a>';
+const ABG='<a class="abg" href="#gasometria"><b>Gasometría arterial</b><span>Ingresa pH, PaCO₂ y HCO₃ y mira el trastorno y su compensación.</span><span class="ir">Abrir calculadora<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>';
 const areaId=c=>'area-'+sinTilde(c).replace(/\W+/g,'-');
 const pieza=(h,n,d,ic)=>`<a href="#${h}">${ic?svg(IC[ic]):''}<span><b>${n}</b>${d?`<small>${d}</small>`:''}</span></a>`;
 const bloque=(t,h)=>`<section class="grupo"><h2>${t}</h2>${h}</section>`;
 const enlaces=l=>l.map(([h,n,d])=>`<div class="fila" data-fila="${h}"><a href="#${h}"><b>${n}</b>${d?`<span>${d}</span>`:''}</a></div>`).join('');
 /* Las cuatro secciones de la barra inferior */
-const SECC={'':['Inicio','Ronda','casa'],escalas:['Escalas','Escalas','lista'],paciente:['Paciente','Paciente','persona'],practicar:['Practicar','Practicar','diana']};
+const TEMAS=[['auto','Automático','Como tu teléfono'],['claro','Claro','Uso normal'],['oscuro','Oscuro','Guardias de noche'],['contraste','Alto contraste','Sol o luz fuerte']];
+const SECC={'':['Inicio','MedBolsillo','casa'],escalas:['Escalas','Escalas','lista'],paciente:['Paciente','Paciente','persona'],practicar:['Practicar','Practicar','diana']};
 const seccion=()=>lugar=='todas'||lugar.startsWith('area-')?'escalas':lugar;
 const pgAb=new Set();
 function buscaTodo(q){
@@ -859,30 +926,31 @@ function buscaTodo(q){
   const h=[[['gasometria','Gasometría arterial','Trastorno y compensación'],'gasometria gases arteriales gsa ph paco2 pco2 hco3 bicarbonato acidosis alcalosis compensacion winter asma epoc'],
     [['ecg','Leer un ECG','Paso a paso, con informe'],'ecg electrocardiograma ekg ritmo arritmia taquicardia bradicardia bloqueo rama st infarto eje fibrilacion flutter'],
     [['laboratorio','Valores de laboratorio','Rangos normales'],'valores normales laboratorio examenes rangos'],
-    [['caso','Armar un caso','Llene los datos y copie el texto ordenado'],'armar caso presentacion historia plantilla pase de visita'],
+    [['caso','Armar un caso','Llena los datos y copia el texto ordenado'],'armar caso presentacion historia plantilla pase de visita'],
+    [['practicar','Configuración','Apariencia y uso sin internet'],'configuracion ajustes tema apariencia modo claro oscuro noche contraste instalar sin internet offline'],
     [['practica','Practicar gasometrías','Casos al azar'],'practica practicar gasometria casos quiz'],
     [['practica-ecg','Practicar ritmos de ECG','Trazados para identificar'],'practica practicar ecg ritmo arritmia trazo quiz']].filter(x=>ok(x[1])).map(x=>x[0]);
   if(h.length)o.push(bloque('Herramientas',enlaces(h)));if(l.length)o.push(grupo('Escalas y calculadoras',l));
   const g=GUIAS.filter(x=>ok(x.n+' '+x.k)).slice(0,6);if(g.length)o.push(bloque('Historia y examen físico',enlaces(g.map(x=>['guia-'+x.id,x.n]))));
   const b=LABS.filter(x=>ok(x.n+' '+x.id)).slice(0,6);if(b.length)o.push(bloque('Laboratorio',enlaces(b.map(x=>['lab-'+x.id,x.n,esc(labRango(x))+' '+x.u]))));
-  return o.join('')||`<p class="vacio">No hay nada con «${esc(busq)}». Pruebe con el órgano, el diagnóstico o las siglas.</p>`}
+  return o.join('')||`<p class="vacio">No hay nada con «${esc(busq)}». Prueba con el órgano, el diagnóstico o las siglas.</p>`}
 function lista(){
   const q=sinTilde(busq.trim());let h='';
   if(q)h=buscaTodo(q);
   else if(lugar=='escalas')h=`<nav class="areas" aria-label="Áreas">${CATS.map(c=>`<a href="#${areaId(c)}">${svg(IC[c])}<span>${c.replace('enter','&shy;enter')}<small>${T.filter(t=>t.c==c).length}</small></span></a>`).join('')}<a href="#todas">${svg(IC.lista)}<span>Ver todas<small>${T.length}</small></span></a></nav>`;
   else if(lugar=='todas')h='<a class="regresa" href="#escalas">‹ Áreas</a>'+CATS.map(c=>grupo(c,T.filter(t=>t.c==c))).join('');
   else if(lugar.startsWith('area-')){const c=CATS.find(c=>areaId(c)==lugar);h='<a class="regresa" href="#escalas">‹ Áreas</a>'+grupo(c,T.filter(t=>t.c==c))}
-  else if(lugar=='paciente')h=`<nav class="piezas" aria-label="Paciente">${pieza('caso','Armar un caso','Llene los datos y copie el texto para el pase de visita','caso')}${pieza('guia-historia','Historia clínica completa','Todas las partes, en orden','lista')}</nav>
+  else if(lugar=='paciente')h=`<nav class="piezas" aria-label="Paciente">${pieza('caso','Armar un caso','Llena los datos y copia el texto para el pase de visita','caso')}${pieza('guia-historia','Historia clínica completa','Todas las partes, en orden','lista')}</nav>
     <details class="pliegue" data-pg="m"${pgAb.has('m')?' open':''}><summary>Por motivo de consulta</summary>${enlaces(MOTIVOS.map(x=>['guia-'+x.id,x.n]))}</details><details class="pliegue" data-pg="e"${pgAb.has('e')?' open':''}><summary>Examen físico por sistema</summary>${enlaces(EXAMEN.map(x=>['guia-ef-'+x.id,x.n]))}</details>`;
-  else if(lugar=='practicar'){const m=x=>x.total?`Sin errores: ${x.bien} de ${x.total}`:'Aún sin intentos';h=`<nav class="piezas" aria-label="Practicar">${pieza('practica','Gasometrías','Casos clínicos al azar, paso a paso. '+m(pMar),'gas')}${pieza('practica-ecg','Ritmos de ECG','Trazados para identificar. '+m(kMar),'onda')}</nav>`}
+  else if(lugar=='practicar'){const m=x=>x.total?`Sin errores: ${x.bien} de ${x.total}`:'Aún sin intentos';h=`<nav class="piezas" aria-label="Practicar">${pieza('practica','Gasometrías','Casos clínicos al azar, paso a paso. '+m(pMar),'gas')}${pieza('practica-ecg','Ritmos de ECG','Trazados para identificar. '+m(kMar),'onda')}</nav>`+bloque('Configuración',`<div class="conf"><h3 id="cf-t">Apariencia</h3><div class="temas" role="group" aria-labelledby="cf-t">${TEMAS.map(([k,n,d])=>`<button type="button" data-tema="${k}" aria-pressed="${temaElegido()==k}"><b>${n}</b><small>${d}</small></button>`).join('')}</div><h3>Uso sin internet</h3><div id="instala"></div></div>`)}
   else{const F=T.filter(t=>favs.includes(t.id)),R=rec.filter(i=>!favs.includes(i)).map(i=>T.find(t=>t.id==i)).filter(Boolean).slice(0,3);
     h=ABG+`<nav class="piezas dos" aria-label="Interpretar">${pieza('ecg','Leer un ECG','','onda')}${pieza('laboratorio','Valores de laboratorio','','tubo')}</nav>`
-    +(F.length?grupo('Favoritas',F):bloque('Favoritas','<p class="nada">Toque la estrella de una escala para tenerla aquí. Sirve para las de su rotación actual.</p>'))+grupo('Usadas hace poco',R)
-    +'<div id="instala"></div><footer class="pie">Herramienta de estudio y apoyo. No sustituye el criterio clínico ni la supervisión de su tutor. Los datos de pacientes no se guardan ni salen de su dispositivo.</footer>'}
+    +(F.length?grupo('Favoritas',F):bloque('Favoritas','<p class="nada">Toca la estrella de una escala para tenerla aquí. Sirve para las de tu rotación actual.</p>'))+grupo('Usadas hace poco',R)
+    +'<footer class="pie">Herramienta de estudio y apoyo. No sustituye el criterio clínico ni la supervisión de tu tutor. Los datos de pacientes no se guardan ni salen de tu dispositivo.</footer>'}
   $('#lista').innerHTML=h;document.querySelectorAll('[data-pg]').forEach(d=>d.ontoggle=()=>d.open?pgAb.add(d.dataset.pg):pgAb.delete(d.dataset.pg));$('.tope h1').textContent=q?'Buscar':SECC[seccion()][1];marca();pieInstala()}
 function marca(){const h=location.hash.slice(1);document.querySelectorAll('[data-fila]').forEach(f=>f.classList.toggle('act',f.dataset.fila==h));
   document.querySelectorAll('.nav a').forEach(a=>{a.dataset.n==seccion()&&!busq.trim()?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})}
-app.innerHTML=`<aside class="panel"><header class="tope"><h1>Ronda</h1><input class="busca" type="search" enterkeyhint="search" placeholder="Buscar en toda la app" aria-label="Buscar en toda la app" autocomplete="off"></header>
+app.innerHTML=`<aside class="panel"><header class="tope"><h1>MedBolsillo</h1><input class="busca" type="search" enterkeyhint="search" placeholder="Buscar en toda la app" aria-label="Buscar en toda la app" autocomplete="off"></header>
 <div class="desliza" id="lista"></div>
 <nav class="nav" aria-label="Secciones">${Object.entries(SECC).map(([k,[n,,ic]])=>`<a href="#${k}" data-n="${k}">${svg(IC[ic])}${n}</a>`).join('')}</nav></aside><section class="vista" id="vista"></section>`;
 const vista=$('#vista'),busca=$('.busca');
@@ -900,11 +968,11 @@ function campo(i){
     return`<fieldset><legend>${i.q}</legend><div class="${corto?'lado':''}">${i.o.map((o,n)=>`<label class="op"><input type="radio" name="${i.id}" value="${n}"${i.ini===n?' checked':''}><span>${o[1]}</span>${i.sinPts?'':`<em>${coma(o[0])}</em>`}</label>`).join('')}</div></fieldset>`}
   if(i.p!=null)return`<label class="op"><input type="checkbox" name="${i.id}"><span>${i.q}</span>${i.sinPts?'':`<em>${i.p>0?'+':''}${coma(i.p)}</em>`}</label>`;
   if(i.fecha){const h=new Date(),p=n=>String(n).padStart(2,'0');return`<div class="num"><label for="c-${i.id}">${i.q}</label><div class="caja"><input id="c-${i.id}" type="date" name="${i.id}" value="${i.hoy?`${h.getFullYear()}-${p(h.getMonth()+1)}-${p(h.getDate())}`:''}"></div></div>`}
-  return`<div class="num" data-n="${i.id}"><label for="c-${i.id}">${i.q}${i.opc?' <small>(opcional)</small>':''}</label><div class="caja"><input id="c-${i.id}" name="${i.id}" type="text" inputmode="decimal" autocomplete="off" value="${i.ini??''}" aria-describedby="h-${i.id}"><i>${i.u}</i></div><p id="h-${i.id}">${i.h||''}</p></div>`}
-function campos(t){let h='',ab=false;for(const i of t.items){const c=i.p!=null;if(c&&!ab){h+='<fieldset><legend>'+(t.items.filter(x=>x.p!=null).length>1?'Marque lo que esté presente':'Marque si aplica')+'</legend>';ab=true}if(!c&&ab){h+='</fieldset>';ab=false}h+=campo(i)}return h+(ab?'</fieldset>':'')}
+  return`<div class="num" data-n="${i.id}"><div class="et"><label for="c-${i.id}">${i.q}${i.opc?' <small>(opcional)</small>':''}</label><span class="ref-n" id="r-${i.id}"></span></div><div class="caja"><input id="c-${i.id}" name="${i.id}" type="text" inputmode="decimal" autocomplete="off" value="${i.ini??''}" aria-describedby="h-${i.id} r-${i.id}">${i.un?selUnidad(i.un):`<i>${i.u}</i>`}</div><p id="h-${i.id}">${i.h||''}</p><p class="crit-m" role="status" hidden></p></div>`}
+function campos(t){let h='',ab=false;for(const i of t.items){const c=i.p!=null;if(c&&!ab){h+='<fieldset><legend>'+(t.items.filter(x=>x.p!=null).length>1?'Marca lo que esté presente':'Marca si aplica')+'</legend>';ab=true}if(!c&&ab){h+='</fieldset>';ab=false}h+=campo(i)}return h+(ab?'</fieldset>':'')}
 function cortes(t){if(X[t.id].i)return X[t.id].i;let a=t.rango[0];return t.bandas.map(b=>{const k=a==b[0]?`${a}`:`${a} a ${b[0]}`;a=b[0]+1;return[k,b[2]+(b[3]?'. '+b[3]:'')]})}
 function herramienta(t){
-  document.title=t.n+' | Ronda';
+  document.title=t.n+' | MedBolsillo';
   rec=[t.id,...rec.filter(x=>x!=t.id)].slice(0,6);guarda('rec',rec);const x=X[t.id];
   vista.innerHTML=`${barra(t.id)}<div class="desliza"><main class="cuerpo"><h1>${t.n}</h1><p class="desc">${t.d}</p>${previos[t.id]?avisoPrevio:''}<form autocomplete="off">${campos(t)}</form><div id="det"></div>
   <details><summary>¿Cómo se interpreta?</summary><div class="den">${dl(cortes(t),'cortes'+(x.i?'':' cortas'))}</div></details>
@@ -915,38 +983,43 @@ function herramienta(t){
   if(tocado)for(const i of t.items){const e=f.elements[i.id],x=previos[t.id][i.id];if(i.p!=null)e.checked=x;else if(x!=null)e.value=x}
   const act=()=>{
     const c={};for(const i of t.items){const e=f.elements[i.id];c[i.id]=i.o?(e.value===''?null:+e.value):i.p!=null?e.checked:e.value}
-    const{err,faltan,R}=evalua(t,c);
-    for(const i of t.items){const d=$(`[data-n="${i.id}"]`,f);if(!d)continue;const p=$('p',d),m=err[i.id];d.classList.toggle('mal',!!m);p.classList.toggle('err',!!m);p.textContent=m||i.h||'';$('input',d).setAttribute('aria-invalid',!!m)}
+    const{err,faltan,R}=evalua(t,c,uni);
+    const is=t.items.find(i=>i.id=='sexo'),sx=is&&c.sexo!=null?is.o[c.sexo][0]:null;
+    for(const i of t.items){const d=$(`[data-n="${i.id}"]`,f);if(!d)continue;const p=$('p',d),m=err[i.id],u=unidad(i.un),n=leeCampo(i,c[i.id]),ok=typeof n=='number',o=refDe(i.q,sx),e=ok?estadoRef(o,n):{c:''},k=$('.crit-m',d);
+      d.classList.toggle('mal',!!m);p.classList.toggle('err',!!m);p.textContent=m||(ok&&u&&u[1]!=1?`Equivale a ${coma(cifra(n))} ${UN[i.un][0][0]}.`:i.h||'');$('input',d).setAttribute('aria-invalid',!!m);
+      d.classList.toggle('aviso',e.c=='aviso');d.classList.toggle('crit',e.c=='crit');pintaRef($('.ref-n',d),o,e,u?u[1]:1);k.hidden=!e.m;const tx=e.m?'Valor crítico. '+e.m:'';if(k.textContent!=tx)k.textContent=tx}
     const res=$('.res'),es=$('.escala'),det=$('#det');es.hidden=true;det.innerHTML='';
     const obl=t.items.filter(i=>i.p==null&&!i.opc).length,msg=(a,b)=>res.innerHTML=`<div class="lec" style="--c:var(--nx)"><b>${a}</b><span>${b}</span></div>`;
-    if(Object.keys(err).length)return msg('Revise los valores marcados','El resultado aparece cuando estén en rango.');
+    if(Object.keys(err).length)return msg('Revisa los valores marcados','El resultado aparece cuando estén en rango.');
     if(faltan)return msg(faltan==1?'Falta 1 dato':`Faltan ${faltan} datos`,`${obl-faltan} de ${obl} completos`);
-    if(R.e)return msg('Revise los valores',R.e);
-    if(soloCasillas&&!tocado){res.innerHTML='<div class="lec" style="--c:var(--nx)"><b>Marque lo que esté presente</b><span>El resultado aparece al marcar.</span></div><button class="copiar" type="button">Ninguno presente</button>';$('.copiar',res).onclick=()=>{tocado=true;previos[t.id]={};act()};return}
+    if(R.e)return msg('Revisa los valores',R.e);
+    if(soloCasillas&&!tocado){res.innerHTML='<div class="lec" style="--c:var(--nx)"><b>Marca lo que esté presente</b><span>El resultado aparece al marcar.</span></div><button class="copiar" type="button">Ninguno presente</button>';$('.copiar',res).onclick=()=>{tocado=true;previos[t.id]={};act()};return}
     const max=t.rango?t.rango[1]:null;
     res.innerHTML=`<div class="val">${coma(R.v)}<small>${R.u||(max!=null?'de '+coma(max):'')}</small></div><div class="lec" style="--c:var(--n${R.n})"><b>${coma(R.t)}</b><span>${coma(R.x||'')}</span></div><button class="copiar" type="button">Copiar</button>`;
     if(R.l?.length)det.innerHTML=dl(R.l);
     if(t.rango&&t.bandas){const[a,z]=t.rango,tot=z-a+1;let ini=a,on=false;
       es.innerHTML=t.bandas.map(b=>{const w=b[0]-ini+1,act=!on&&R.v<=b[0];if(act)on=true;ini=b[0]+1;return`<i class="${act?'on':''}" style="flex:${Math.max(w,.5)};background:var(--n${b[1]})"></i>`}).join('')+`<u style="left:${(R.v-a+.5)/tot*100}%"></u>`;es.hidden=false}
     $('.copiar',vista).onclick=e=>{
-      const part=t.items.map(i=>i.o?`${i.q}: ${i.o[c[i.id]][1]}`:i.p!=null?(c[i.id]?i.q:null):c[i.id]?`${i.q}: ${i.fecha?c[i.id].split('-').reverse().join('/'):coma(c[i.id])} ${i.u||''}`.trim():null).filter(Boolean);
+      const part=t.items.map(i=>i.o?`${i.q}: ${i.o[c[i.id]][1]}`:i.p!=null?(c[i.id]?i.q:null):c[i.id]?`${i.q}: ${i.fecha?c[i.id].split('-').reverse().join('/'):coma(c[i.id])} ${unidad(i.un)?.[0]||i.u||''}`.trim():null).filter(Boolean);
       copia(e.target,`${t.n}: ${coma(R.v)}${R.u?' '+R.u:max!=null?'/'+coma(max):''}. ${coma(R.t)}.\n${part.join('; ')}.`)}};
   const guardaPrevio=()=>{tocado=true;const o=previos[t.id]={};for(const i of t.items){const e=f.elements[i.id];o[i.id]=i.p!=null?e.checked:e.value===''?null:e.value}};
-  f.oninput=()=>{guardaPrevio();act()};f.onsubmit=e=>{e.preventDefault();document.activeElement.blur()};
+  f.oninput=e=>{if(e.target.dataset.uk)return;guardaPrevio();act()};
+  f.querySelectorAll('button[data-uk]').forEach(b=>b.onclick=()=>{cambiaUnidad(b.dataset.uk,+b.dataset.j,f);act()});f.querySelectorAll('select[data-uk]').forEach(s=>s.onchange=()=>{cambiaUnidad(s.dataset.uk,+s.value,f);act()});
+f.onsubmit=e=>{e.preventDefault();document.activeElement.blur()};
   const cero=()=>{f.reset();tocado=false;delete previos[t.id];$('.previo',vista)?.remove();act()};$('[data-cero]',vista)?.addEventListener('click',cero);
   $('.limpiar').onclick=()=>{cero();$('.desliza',vista).scrollTop=0};
   $('.volver').onclick=volver;act()}
 
 /* ---------- Gasometría ---------- */
 let G={},evo='';const gAb=new Set(['pasos']);
-const GC={ph:[6.5,8],co:[5,150],b:[1,70],na:[90,200],cl:[50,160],alb:[.5,7],po:[15,700],fi:[21,100],pb:[400,800],edad:[18,120]};
+const GC={k:[1,10],ph:[6.5,8],co:[5,150],b:[1,70],na:[90,200],cl:[50,160],alb:[.5,7],po:[15,700],fi:[21,100],pb:[400,800],edad:[18,120]};
 function vistaGaso(){
-  document.title='Gasometría arterial | Ronda';
-  const inp=(id,n,u)=>`<div><label for="g-${id}">${n} ${u?`<small>${u}</small>`:''}</label><input id="g-${id}" name="${id}" type="text" inputmode="decimal" autocomplete="off" value="${esc(G[id]??'')}"></div>`;
+  document.title='Gasometría arterial | MedBolsillo';
+  const inp=(id,n,u)=>`<div><label for="g-${id}">${n} ${u?`<small>${u}</small>`:''}</label><input id="g-${id}" name="${id}" type="text" inputmode="decimal" autocomplete="off" value="${esc(G[id]??'')}" aria-describedby="gr-${id}"><span class="ref-n" id="gr-${id}"></span></div>`;
   const abre=k=>k.some(x=>G[x])?' open':'';
   vista.innerHTML=`${barra()}<div class="desliza"><main class="cuerpo"><h1>Gasometría arterial</h1>${Object.values(G).some(Boolean)?avisoPrevio:''}<form autocomplete="off">
-  <div class="tres">${inp('ph','pH')}${inp('co','PaCO₂','mmHg')}${inp('b','HCO₃','mEq/L')}</div>
-  <div class="mas"><details${abre(['na','cl','alb'])}><summary>Agregar sodio y cloro (brecha aniónica)</summary><div class="rej">${inp('na','Sodio','mEq/L')}${inp('cl','Cloro','mEq/L')}${inp('alb','Albúmina','g/dL')}</div></details>
+  <div class="tres">${inp('ph','pH')}${inp('co','PaCO₂','mmHg')}${inp('b','HCO₃','mEq/L')}</div><div id="g-crit" role="status"></div>
+  <div class="mas"><details${abre(['na','cl','k','alb'])}><summary>Agregar electrolitos (brecha aniónica)</summary><div class="rej">${inp('na','Sodio','mEq/L')}${inp('cl','Cloro','mEq/L')}${inp('k','Potasio','mEq/L')}${inp('alb','Albúmina','g/dL')}</div></details>
   <details${abre(['po','edad'])}><summary>Agregar oxigenación</summary><div class="rej">${inp('po','PaO₂','mmHg')}${inp('fi','FiO₂','%')}${inp('edad','Edad','años')}${inp('pb','Presión','mmHg')}</div><div class="rapido"><button type="button" data-pb="760">Nivel del mar: 760</button><button type="button" data-pb="660">San José: 660</button></div></details></div></form>
   <div id="g-res" aria-live="polite"></div><a class="practica-l" href="#practica">Practicar con casos al azar</a>
   <details><summary>Fórmulas de compensación</summary><div class="den">${dl([['Acidosis metabólica','PaCO₂ = 1,5 × HCO₃ + 8 ± 2 (Winter)'],['Alcalosis metabólica','PaCO₂ = 40 + 0,7 × (HCO₃ − 24) ± 5, máximo 55'],['Acidosis respiratoria aguda','HCO₃ sube 1 por cada 10 mmHg de PaCO₂'],['Acidosis respiratoria crónica','HCO₃ sube 3,5 a 4 por cada 10 mmHg'],['Alcalosis respiratoria aguda','HCO₃ baja 2 por cada 10 mmHg'],['Alcalosis respiratoria crónica','HCO₃ baja 4 a 5 por cada 10 mmHg']],'cortes')}</div></details>
@@ -958,6 +1031,8 @@ function vistaGaso(){
     const v={},mal=[];for(const k in GC){const e=f.elements[k];G[k]=e.value;let n=leeNum(e.value,...GC[k]);
       if(k=='ph'&&n?.e){const m=leeNum(e.value,650,800);if(typeof m=='number'&&Number.isInteger(m))n=m/100}
       const x=!!n?.e,foco=document.activeElement==e&&e.value.length<(k=='ph'?3:2);e.classList.toggle('mal',x&&!foco);e.setAttribute('aria-invalid',x);if(x){if(!foco)mal.push($(`label[for=g-${k}]`).firstChild.textContent.trim()+': '+n.e)}else v[k]=n}
+    const GN={ph:'pH',co:'PaCO₂',b:'HCO₃',na:'Sodio',cl:'Cloro',k:'Potasio',alb:'Albúmina',po:'PaO₂'},cr=[];for(const k in GN){const o=refDe(GN[k]),e=estadoRef(o,v[k]),el=$('#gr-'+k);el.textContent=(e.c?(e.d=='alto'?'Alto. ':'Bajo. '):'')+textoRef(o);el.className='ref-n '+e.c;f.elements[k].classList.toggle('aviso',e.c=='aviso');f.elements[k].classList.toggle('crit',e.c=='crit');if(e.m)cr.push(`<p class="alerta">${GN[k]} crítico (${coma(v[k])}). ${e.m}</p>`)}
+    const zc=$('#g-crit'),hc=cr.join('');if(zc.dataset.h!=hc){zc.dataset.h=hc;zc.innerHTML=hc}
     document.querySelectorAll('[data-pb]').forEach(b=>b.setAttribute('aria-pressed',G.pb==b.dataset.pb));
     if(v.po!=null&&v.fi==null&&!f.elements.fi.value)v.fi=21;
     if(mal.length)return out.innerHTML=`<p class="alerta">${mal.map(coma).join('<br>')}</p>`;
@@ -966,18 +1041,18 @@ function vistaGaso(){
     if(R.imposible)return out.innerHTML=`<p class="alerta">${coma(R.al[0])}</p>`;
     const c=R.comp,crit=s=>/crítico|Insuficiencia/.test(s);
     let h=`<section class="dx" style="--c:var(--n${R.n})"><p>${[R.estado,R.tipo].filter(Boolean).join('. ')}</p><p class="t">${coma(R.titulo)}</p>${c?`<p>${c.t}${R.clas?`. En términos clásicos: ${R.clas.toLowerCase()}`:''}.</p>`:''}<button class="copiar" type="button">Copiar</button></section>`;
-    h+=R.al.map(a=>`<p class="alerta ${crit(a)?'':'nota'}">${coma(a)}</p>`).join('');
+    h+=R.al.filter(a=>!/^pH en rango crítico/.test(a)).map(a=>`<p class="alerta ${crit(a)?'':'nota'}">${coma(a)}</p>`).join('');
     if(c){const vs=[c.med,...c.esp.flatMap(e=>[e[1],e[2]])],a=Math.min(...vs),z=Math.max(...vs),m=Math.max((z-a)*.25,3);
       h+=`<h2>Compensación</h2><p class="comp-t" style="--c:var(--n${c.ok?0:2})">${c.t}</p><p style="margin:0 0 10px">${c.x}</p>${c.esp.map(e=>{const p=x=>(x-a+m)/(z-a+2*m)*100;return`<div class="eje" style="grid-template-columns:104px 1fr 88px"><b>${e[0]}</b><span class="pista"><i style="left:${p(e[1])}%;width:${p(e[2])-p(e[1])}%"></i><u style="left:${p(c.med)}%"></u></span><em>${coma(r(e[1],1))} a ${coma(r(e[2],1))}</em></div>`}).join('')}<p class="guia" style="margin:4px 0 0">La línea marca ${c.v=='HCO₃'?'el':'la'} ${c.v} medid${c.v=='HCO₃'?'o':'a'}: ${coma(r(c.med,1))} ${c.u}. ${coma(c.f)}.</p>`;
-      if(c.resp)h+=`<div class="evo"><p>¿Sabe si es agudo (horas a 2 días) o crónico (más de 3 días)?</p>${[['','No sé'],['a','Agudo'],['c','Crónico']].map(([k,n])=>`<button type="button" data-evo="${k}" aria-pressed="${evo==k}">${n}</button>`).join('')}</div>`}
+      if(c.resp)h+=`<div class="evo"><p>¿Sabes si es agudo (horas a 2 días) o crónico (más de 3 días)?</p>${[['','No sé'],['a','Agudo'],['c','Crónico']].map(([k,n])=>`<button type="button" data-evo="${k}" aria-pressed="${evo==k}">${n}</button>`).join('')}</div>`}
     const pl=(id,t,c)=>`<details data-pl="${id}"${gAb.has(id)?' open':''}><summary>${t}</summary><div class="den">${c}</div></details>`;let vals=`${eje('pH',v.ph,6.9,7.9,7.35,7.45,2)}${eje('PaCO₂',v.co,10,90,35,45,v.co%1?1:0)}${eje('HCO₃',v.b,4,46,22,26,v.b%1?1:0)}`;
-    if(R.ag||R.ox)vals+=dl([...(R.ag||[]),...(R.ox||[])]);
+    if(R.ag||R.ox||v.k!=null)vals+=dl([...(v.k!=null?[['Potasio',coma(v.k)+' mEq/L']]:[]),...(R.ag||[]),...(R.ox||[])]);
     h+='<div class="plg">';
     h+=pl('pasos','Paso a paso',`<ol class="pasos">${R.pasos.map(([a,b])=>`<li><b>${a}</b>${coma(b)}</li>`).join('')}</ol>`);
     if(R.causas.length)h+=pl('causas','Causas por considerar',`<div class="causas">${R.causas.map(([a,l])=>`<h3>${a}</h3><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}</div>`);
     h+=pl('vals','Los valores en su rango',vals)+'</div>';
     out.innerHTML=h;out.querySelectorAll('[data-pl]').forEach(d=>d.ontoggle=()=>d.open?gAb.add(d.dataset.pl):gAb.delete(d.dataset.pl));
-    $('.copiar',out).onclick=e=>copia(e.target,coma(`Gasometría arterial: pH ${r(v.ph,2)}, PaCO₂ ${v.co} mmHg, HCO₃ ${v.b} mEq/L.\n${R.estado}. ${R.titulo}.${c?` ${c.t}.`:''}\n${R.pasos.slice(2).map(p=>p.join(': ')).join('\n')}`).trim());
+    $('.copiar',out).onclick=e=>copia(e.target,coma(`Gasometría arterial: pH ${r(v.ph,2)}, PaCO₂ ${v.co} mmHg, HCO₃ ${v.b} mEq/L${v.k!=null?`, K ${v.k} mEq/L`:''}.\n${R.estado}. ${R.titulo}.${c?` ${c.t}.`:''}\n${R.pasos.slice(2).map(p=>p.join(': ')).join('\n')}`).trim());
     out.querySelectorAll('[data-evo]').forEach(b=>b.onclick=()=>{evo=b.dataset.evo;act();$(`[data-evo="${evo}"]`,out)?.focus({preventScroll:true})})};
   f.oninput=e=>{if(['ph','co','b'].includes(e.target.name))evo='';act()};f.addEventListener('focusout',()=>setTimeout(()=>{if(f.isConnected&&f.querySelector('[aria-invalid=true]:not(.mal)'))act()},0));f.onsubmit=e=>{e.preventDefault();document.activeElement.blur()};
   vista.querySelectorAll('[data-pb]').forEach(b=>b.onclick=()=>{f.elements.pb.value=b.dataset.pb;act()});
@@ -987,13 +1062,15 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-fav]');if(b){const i=b.dataset.fav;favs=favs.includes(i)?favs.filter(x=>x!=i):[...favs,i];guarda('favs',favs);const on=favs.includes(i);
     document.querySelectorAll(`[data-fav="${i}"]`).forEach(x=>{x.setAttribute('aria-pressed',on);x.textContent=on?'★':'☆'});return}
   if(e.target.closest('.vista a[href^="#"]'))desdePanel=true;
+  const te=e.target.closest('[data-tema]');if(te){guarda('tema',te.dataset.tema);ponTema();document.querySelectorAll('[data-tema]').forEach(b=>b.setAttribute('aria-pressed',b==te));return}
+  const ls=e.target.closest('#lista a');if(ls&&ls.hash.slice(1)in SECC)busq=busca.value='';
   if(e.target.closest('.panel a')){desdePanel=true;const n=e.target.closest('.nav a,.regresa');if(n){busq=busca.value='';if(n.getAttribute('href')==(location.hash||'#'))ruta()}}});
 function ruta(){
   const h=location.hash.slice(1),t=T.find(t=>t.id==h);
   if(t||h=='gasometria'||h=='practica'||h=='laboratorio'||h.startsWith('lab-')||h.startsWith('guia-')||h=='caso'||h=='ecg'||h=='practica-ecg'){app.classList.add('ver');t?herramienta(t):h=='gasometria'?vistaGaso():h=='practica'?vistaPractica():h=='caso'?vistaCaso():h=='ecg'?vistaECG():h=='practica-ecg'?vistaRitmos():h.startsWith('guia-')?vistaGuia(h.slice(5)):vistaLab(h.startsWith('lab-')?h.slice(4):'');if(!$('#lista').innerHTML){lugar=t?areaId(t.c):h.startsWith('guia-')||h=='caso'?'paciente':h.startsWith('practica')?'practicar':'';lista()}marca();return}
   const nuevo=['escalas','paciente','practicar','todas'].includes(h)||CATS.some(c=>areaId(c)==h)?h:'';
   const cambia=nuevo!=lugar;lugar=nuevo;app.classList.remove('ver');desdePanel=false;
-  lista();if(cambia)$('#lista').scrollTop=0;if(!vista.innerHTML)vistaGaso();document.title='Ronda: calculadoras y escalas clínicas'}
+  lista();if(cambia)$('#lista').scrollTop=0;if(!vista.innerHTML)vistaGaso();document.title='MedBolsillo: calculadoras y escalas clínicas'}
 /* =====================================================================
    VALORES DE LABORATORIO (adultos)
    [id, nombre, rango, unidad, 'causas de alto', 'causas de bajo']
@@ -1095,21 +1172,79 @@ const LABS=LAB.flatMap(([g,l])=>l.map(x=>({id:x[0],n:x[1],r:x[2],u:x[3],a:x[4],b
 let labMio=lee('lab',{}),labEdita=false,labQ='';
 const labRango=x=>labMio[x.id]??x.r;
 function vistaLab(foco){
-  document.title='Valores de laboratorio | Ronda';
+  document.title='Valores de laboratorio | MedBolsillo';
   vista.innerHTML=`<div class="barra"><button class="volver">‹ Volver</button><span class="hueco"></span><button class="limpiar" id="l-ed"></button></div><div class="desliza"><main class="cuerpo"><h1>Valores de laboratorio</h1><p class="desc" id="l-d"></p>
   <input class="busca" id="l-q" type="search" placeholder="Buscar: potasio, TSH…" aria-label="Buscar examen" autocomplete="off" value="${esc(labQ)}"><div id="l-l"></div>
   <section class="info"><h2>A tener en cuenta</h2><ul><li>Son rangos de referencia para adultos. Cada laboratorio valida los suyos: el que manda es el que viene en el reporte.</li><li>No aplican a niños ni a embarazadas.</li><li>Un 5% de las personas sanas queda fuera del rango normal.</li></ul><h2>Referencia</h2><p class="ref">American Board of Internal Medicine, Laboratory Test Reference Ranges, 2025. INR y gases arteriales: rangos de uso habitual.</p></section></main></div>`;
   const pinta=()=>{
     $('#l-ed').textContent=labEdita?'Listo':'Editar rangos';
-    $('#l-d').textContent=labEdita?'Escriba el rango de su hospital. Se guarda en este dispositivo.':'Toque un examen para ver qué lo sube y qué lo baja. M: mujer, H: hombre.';
+    $('#l-d').textContent=labEdita?'Escribe el rango de tu hospital. Se guarda en este dispositivo.':'Toca un examen para ver qué lo sube y qué lo baja. M: mujer, H: hombre.';
     const q=sinTilde(labQ.trim()).split(/\s+/),l=LAB.map(([g])=>[g,LABS.filter(x=>x.g==g&&q.every(w=>sinTilde(x.n+' '+g+' '+x.id).includes(w)))]).filter(x=>x[1].length);
     $('#l-l').innerHTML=l.length?l.map(([g,xs])=>`<section class="lab"><h2>${g}</h2>${xs.map(x=>labEdita?`<div class="led"><label for="l-${x.id}">${x.n} <small>${x.u}</small></label><input id="l-${x.id}" data-lab="${x.id}" autocomplete="off" value="${esc(labRango(x))}"></div>`:
       `<details id="d-${x.id}"><summary><span>${x.n}</span><b>${esc(labRango(x))} <small>${x.u}</small>${labMio[x.id]!=null?'<em>Rango propio</em>':''}</b></summary><div class="den"><p><b>Alto:</b> ${x.a}.</p><p><b>Bajo:</b> ${x.b}.</p>${labMio[x.id]!=null?`<p>Rango original: ${x.r} ${x.u}</p>`:''}</div></details>`).join('')}</section>`).join('')+(labEdita&&Object.keys(labMio).length?'<button class="copiar" id="l-orig" style="margin-top:18px">Volver a los rangos originales</button>':''):`<p class="guia">No hay exámenes con «${esc(labQ)}».</p>`;
     $('#l-l').querySelectorAll('[data-lab]').forEach(i=>i.onchange=()=>{const x=LABS.find(x=>x.id==i.dataset.lab),v=i.value.trim();if(!v||v==x.r){delete labMio[x.id];i.value=x.r}else labMio[x.id]=v;guarda('lab',labMio)});
-    const o=$('#l-orig');if(o)o.onclick=()=>{if(confirm('¿Borrar los rangos que escribió y volver a los originales?')){labMio={};guarda('lab',labMio);pinta()}}};
+    const o=$('#l-orig');if(o)o.onclick=()=>{if(confirm('¿Borrar los rangos que escribiste y volver a los originales?')){labMio={};guarda('lab',labMio);pinta()}}};
   $('#l-q').oninput=e=>{labQ=e.target.value;pinta()};$('#l-ed').onclick=()=>{document.activeElement?.blur();labEdita=!labEdita;pinta()};$('.volver',vista).onclick=volver;
   if(foco){labQ='';labEdita=false;$('#l-q').value=''}pinta();
   if(foco){const d=$('#d-'+foco);if(d){d.open=true;d.scrollIntoView({block:'center'})}}}
+
+/* =====================================================================
+   UNIDADES DOBLES, RANGOS DE REFERENCIA Y ALERTAS DE CADA CAMPO
+   UN: [etiqueta, factor]. La primera es la unidad con la que calcula la app;
+       valor en la otra unidad = valor base × factor.
+   ===================================================================== */
+const UN={cr:[['mg/dL',1],['µmol/L',88.4]],ucr:[['mg/dL',1],['mmol/L',.0884]],glu:[['mg/dL',1],['mmol/L',.0555]],bun:[['BUN mg/dL',1],['Urea mg/dL',2.14],['Urea mmol/L',.357]],
+ bili:[['mg/dL',1],['µmol/L',17.1]],ca:[['mg/dL',1],['mmol/L',.2495]],alb:[['g/dL',1],['g/L',10]],prot:[['g/dL',1],['g/L',10]],col:[['mg/dL',1],['mmol/L',.02586]],tg:[['mg/dL',1],['mmol/L',.01129]],lac:[['mmol/L',1],['mg/dL',9.008]]};
+const UNQ=[[/^Creatinina (sérica|basal|actual)/,'cr'],[/^Creatinina urinaria/,'ucr'],[/^Glucosa/,'glu'],[/^(BUN|Nitrógeno ureico)/,'bun'],[/^Bilirrubina/,'bili'],[/^Calcio total/,'ca'],[/^Albúmina/,'alb'],[/^Proteínas/,'prot'],[/^(Colesterol|HDL)/,'col'],[/^Triglicéridos/,'tg'],[/^Lactato/,'lac']];
+for(const t of T)t.items=t.items.map(i=>i.u&&!i.o?{...i,un:UNQ.find(x=>x[0].test(i.q))?.[1]}:i);
+let uni=lee('uni',{});
+const unidad=k=>UN[k]?.[uni[k]||0]||null;
+const cifra=x=>{const a=Math.abs(x);return String(a>=50?Math.round(x):a>=10?Math.round(x*10)/10:a>=.1?Math.round(x*100)/100:Number(x.toPrecision(2)))};
+/* [campo, id en LAB o [mín,máx], crítico si menor de, crítico si mayor de, aviso bajo, aviso alto] */
+const REFS=[
+[/^pH$/,'gph',7.2,7.6,'Acidemia grave: riesgo de arritmia y colapso. Avisa de inmediato.','Alcalemia grave: riesgo de arritmia y convulsiones. Avisa de inmediato.'],
+[/^PaCO₂/,'gco',20,70,'Hiperventilación marcada. Busca la causa y avisa.','Hipercapnia grave: mira el estado de conciencia y la vía aérea. Avisa de inmediato.'],
+[/^(HCO₃|Bicarbonato)/,'gb',10,40,'Bicarbonato muy bajo: busca lactato, cetonas y tóxicos. Avisa.','Bicarbonato muy alto. Revisa potasio y cloro, y avisa.'],
+[/^PaO₂/,'gpo',60,null,'Hipoxemia: revisa la saturación, da oxígeno según indicación y avisa de inmediato.'],
+[/^Sodio$/,'na',120,160,'Riesgo de convulsiones y edema cerebral. Avisa de inmediato; no se corrige rápido.','Riesgo neurológico. Avisa de inmediato; se corrige de forma gradual.'],
+[/^Potasio/,'k',2.5,6.5,'Riesgo de arritmia: toma un ECG, revisa magnesio y avisa de inmediato.','Riesgo de paro: toma un ECG ya y avisa de inmediato. Descarta muestra hemolizada sin retrasar el manejo.'],
+[/^Cloro/,'cl',80,120,'Cloro muy bajo. Confirma y avisa.','Cloro muy alto. Confirma y avisa.'],
+[/^Creatinina basal/,'cr'],[/^Creatinina (sérica|actual)/,'cr',null,5,'','Muy elevada: revisa potasio, gases y diuresis, y avisa.'],
+[/^Glucosa/,'glu',54,500,'Hipoglicemia grave: trátala de inmediato según protocolo y avisa.','Hiperglicemia grave: busca cetoacidosis o estado hiperosmolar y avisa.'],
+[/^BUN/,'bun',null,100,'','Muy elevado: busca signos de uremia y avisa.'],
+[/^Albúmina/,'alb'],[/^Proteínas séricas/,'pt'],[/^LDH sérica/,'ldh'],[/^Bilirrubina/,'bt'],[/^Colesterol/,'ct'],[/^HDL/,'hdlc'],[/^Triglicéridos/,'tg'],
+[/^Calcio total/,'ca',6.5,13,'Riesgo de tetania y arritmia. Confirma con calcio ionizado, toma un ECG y avisa.','Hipercalcemia grave: toma un ECG y avisa de inmediato.'],
+[/^INR/,'inr',null,5,'','Riesgo alto de sangrado. Busca sangrado activo y avisa.'],
+[/^Lactato/,'lac',null,4,'','Hipoperfusión probable: evalúa choque y avisa de inmediato.'],
+[/^Osmolalidad medida/,'osm',250,330,'Osmolalidad muy baja: riesgo neurológico. Avisa.','Osmolalidad muy alta: riesgo neurológico. Avisa.'],
+[/^(Frecuencia cardíaca|FC)$/,[60,100],40,150,'Bradicardia marcada: mira perfusión y conciencia, toma un ECG y avisa.','Taquicardia marcada: mira perfusión, toma un ECG y avisa.'],
+[/^(Frecuencia respiratoria|FR)$/,[12,20],8,30,'Riesgo de paro respiratorio. Avisa de inmediato.','Dificultad respiratoria grave probable. Avisa de inmediato.'],
+[/^(Presión sistólica|Sistólica|PA sistólica)$/,[90,120],90,180,'Hipotensión: busca signos de choque y avisa de inmediato.','Presión muy alta: busca daño de órgano (dolor torácico, disnea, déficit neurológico) y avisa.'],
+[/^(Diastólica|PA diastólica)$/,[60,80],null,120,'','Presión muy alta: busca daño de órgano y avisa.'],
+[/^(Temperatura|Temp\.)$/,[36,37.5],35,40,'Hipotermia: avisa y recalienta según protocolo.','Hipertermia: avisa y busca la causa.'],
+[/^SpO₂$/,'gsat',90,null,'Hipoxemia: valora oxígeno y avisa. En retención crónica de CO₂ la meta suele ser 88 a 92%.']
+];
+const partes=s=>{const n=(s.replace(/(\d) (?=\d{3}\b)/g,'$1').match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>+x.replace(',','.'));if(!n.length)return null;return n.length>1?[n[0],n[1]]:/menos|hasta|<|≤/i.test(s)?[null,n[0]]:/más|>|≥/i.test(s)?[n[0],null]:null};
+function refDe(q,sx){const R=REFS.find(x=>x[0].test(q));if(!R)return null;let lo,hi;
+  if(Array.isArray(R[1]))[lo,hi]=R[1];
+  else{const s=labRango(LABS.find(x=>x.id==R[1])),m=/M\s*([^;]+);\s*H\s*(.+)/.exec(s);
+    if(m){const a=partes(m[1]),b=partes(m[2]);if(!a||!b)return null;const u=(f,i)=>a[i]==null||b[i]==null?null:f(a[i],b[i]);[lo,hi]=sx=='F'?a:sx=='M'?b:[u(Math.min,0),u(Math.max,1)]}
+    else{const a=partes(s);if(!a)return null;[lo,hi]=a}}
+  return{lo,hi,cl:R[2]??null,ch:R[3]??null,ml:R[4],mh:R[5]}}
+const textoRef=(o,f=1)=>{const c=x=>coma(f==1?x:cifra(x*f));return o.lo==null?'hasta '+c(o.hi):o.hi==null?c(o.lo)+' o más':`${c(o.lo)} a ${c(o.hi)}`};
+/* Estado de un valor: '' normal, 'aviso' fuera de rango, 'crit' crítico */
+function estadoRef(o,n){if(!o||n==null)return{c:''};if(o.cl!=null&&n<o.cl)return{c:'crit',d:'bajo',m:o.ml};if(o.ch!=null&&n>o.ch)return{c:'crit',d:'alto',m:o.mh};return o.lo!=null&&n<o.lo?{c:'aviso',d:'bajo'}:o.hi!=null&&n>o.hi?{c:'aviso',d:'alto'}:{c:''}}
+const pintaRef=(el,o,e,f)=>{el.textContent=!o?'':e.c?`${e.d=='alto'?'Alto':'Bajo'}. Normal: ${textoRef(o,f)}`:`Normal: ${textoRef(o,f)}`;el.className='ref-n '+e.c};
+const selUnidad=k=>UN[k].length>2?`<select class="usel" data-uk="${k}" aria-label="Unidad">${UN[k].map(([n],j)=>`<option value="${j}"${(uni[k]||0)==j?' selected':''}>${n}</option>`).join('')}</select>`:
+  `<span class="uni" role="group" aria-label="Unidad">${UN[k].map(([n],j)=>`<button type="button" data-uk="${k}" data-j="${j}" aria-pressed="${(uni[k]||0)==j}">${n}</button>`).join('')}</span>`;
+function cambiaUnidad(k,j,raiz){uni[k]=j;guarda('uni',uni);raiz.querySelectorAll(`button[data-uk="${k}"]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.j==j));raiz.querySelectorAll(`select[data-uk="${k}"]`).forEach(s=>s.value=j)}
+/* Lee un número en la unidad elegida y lo devuelve en la unidad base */
+function leeCampo(i,x,ks=uni){
+  const l=UN[i.un],j=l?ks[i.un]||0:0,f=l?l[j][1]:1,et=l?l[j][0]:i.u,mn=f==1?i.min:+cifra(i.min*f),mx=f==1?i.max:+cifra(i.max*f),n=leeNum(x,mn,mx);
+  if(n==null)return null;if(!n.e)return f==1?n:Number((n/f).toPrecision(8));
+  if(!n.e.startsWith('se'))return n;
+  const o=l&&l.find(([,g],m)=>m!=j&&typeof leeNum(x,i.min*g,i.max*g)=='number');
+  return{e:`Revisa el valor: ${n.e} ${et}.${o?` ¿Está en ${o[0]}? Cambia la unidad.`:''}`}}
 
 /* =====================================================================
    PRÁCTICA DE GASOMETRÍAS
@@ -1125,7 +1260,7 @@ const CASOS=[
 {m:0,e:'am',h:()=>`${quien(20,60)} estable, sin diarrea. Debilidad muscular y cálculos renales a repetición. Potasio de 2,8 mEq/L y pH urinario de 6,5.`,v:()=>{const b=az(13,18);return{b,co:Math.round(wint(b))+az(-1,1),ag:az(7,11)}},f:'Acidosis tubular renal distal: el riñón no logra acidificar la orina.'},
 {m:0,e:'lm',h:()=>`${quien(20,65)} con 3 días de vómitos por obstrucción pilórica. Cloro urinario de 8 mEq/L.`,v:()=>{const b=az(32,42);return{b,co:Math.round(40+.7*(b-24))+az(-2,2)}},f:'Se pierde ácido clorhídrico. El cloro urinario bajo indica que responde a solución salina.'},
 {m:0,e:'lm',h:()=>`${quien(55,80)} con falla cardíaca, en furosemida a dosis altas. Calambres. Potasio de 2,9 mEq/L.`,v:()=>{const b=az(31,38);return{b,co:Math.round(40+.7*(b-24))+az(-2,2)}},f:'Alcalosis por diurético de asa: contracción de volumen e hipokalemia.'},
-{m:0,e:'lr',fase:'aguda',h:()=>`${quien(18,35)} con inicio súbito hace 30 minutos de falta de aire, hormigueo en manos y miedo intenso. SpO₂ de 99%.`,v:()=>{const co=az(22,28);return{co,b:Math.round(24-.2*(40-co))}},f:'Hiperventilación aguda. El hormigueo se debe a la caída del calcio ionizado por la alcalosis. Descarte TEP antes de llamarlo ansiedad.'},
+{m:0,e:'lr',fase:'aguda',h:()=>`${quien(18,35)} con inicio súbito hace 30 minutos de falta de aire, hormigueo en manos y miedo intenso. SpO₂ de 99%.`,v:()=>{const co=az(22,28);return{co,b:Math.round(24-.2*(40-co))}},f:'Hiperventilación aguda. El hormigueo se debe a la caída del calcio ionizado por la alcalosis. Descarta TEP antes de llamarlo ansiedad.'},
 {m:0,e:'lr',fase:'crónica',h:()=>`${quien(45,70)} con cirrosis. Consulta de control, sin fiebre ni disnea nueva.`,v:()=>{const co=az(23,28);return{co,b:Math.round(24-.45*(40-co))}},f:'En la cirrosis, la progesterona y otros mediadores estimulan el centro respiratorio de forma sostenida.'},
 {m:0,e:'ar',fase:'aguda',h:()=>`${quien(20,45)} encontrado inconsciente hace menos de una hora. Pupilas puntiformes y 6 respiraciones por minuto.`,v:()=>{const co=az(62,85);return{co,b:Math.round(24+.1*(co-40))}},f:'Intoxicación por opioides. El riñón no ha tenido tiempo de compensar.'},
 {m:0,e:'ar',fase:'crónica',h:()=>`${quien(60,80)} con EPOC grave. Control ambulatorio, con la disnea de siempre.`,v:()=>{const co=az(58,70);return{co,b:Math.round(24+.375*(co-40))}},f:'Retención crónica de CO₂ con compensación renal completa.'},
@@ -1153,7 +1288,7 @@ function preguntas(d,R){
   const q=[],M=s=>s[0].toUpperCase()+s.slice(1),met=R.p=='am'||R.p=='lm',f=x=>coma(r(x,1));
   q.push({q:'¿Cómo está el pH?',o:['Acidemia','pH normal','Alcalemia'],s:R.estado=='Acidemia'?0:R.estado=='Alcalemia'?2:1,x:R.pasos[0][1],a:'Normal: 7,35 a 7,45.'});
   const k=['am','lm','ar','lr'];
-  q.push({q:'¿Cuál es el trastorno primario?',o:[...k.map(x=>M(TR[x])),'Ninguno'],s:R.p?k.indexOf(R.p):4,x:R.pasos[1][1],a:'Busque cuál de los dos, PaCO₂ o HCO₃, explica el pH.'});
+  q.push({q:'¿Cuál es el trastorno primario?',o:[...k.map(x=>M(TR[x])),'Ninguno'],s:R.p?k.indexOf(R.p):4,x:R.pasos[1][1],a:'Busca cuál de los dos, PaCO₂ o HCO₃, explica el pH.'});
   if(met){const c=R.comp,[,lo,hi]=c.esp[0];q.push({q:'¿La compensación respiratoria es adecuada?',o:['Sí, es adecuada','No: acidosis respiratoria agregada','No: alcalosis respiratoria agregada'],s:c.ok?0:d.co>hi?1:2,x:`PaCO₂ esperada: ${f(lo)} a ${f(hi)}. Medida: ${d.co}. ${c.x}`,a:R.p=='am'?'Winter: 1,5 × HCO₃ + 8 ± 2.':'PaCO₂ esperada = 40 + 0,7 × (HCO₃ − 24) ± 5.'})}
   else if(R.p){const c=R.comp,ar=R.p=='ar',o=['Aguda','Crónica',...(ar?['Aguda sobre crónica']:[]),'Hay acidosis metabólica agregada','Hay alcalosis metabólica agregada'];
     q.push({q:'¿Qué dice el HCO₃ sobre el tiempo de evolución?',o,s:R.fase=='aguda'?0:R.fase=='crónica'?1:2,x:c.esp.map(e=>`${e[0]}: ${f(e[1])} a ${f(e[2])}`).join('. ')+`. Medido: ${d.b}. ${c.x}`,a:ar?'Por cada 10 mmHg que sube la PaCO₂, el HCO₃ sube 1 si es agudo y 3,5 a 4 si es crónico.':'Por cada 10 mmHg que baja la PaCO₂, el HCO₃ baja 2 si es agudo y 4 a 5 si es crónico.'})}
@@ -1161,7 +1296,7 @@ function preguntas(d,R){
     if(g>12){const x=(g-12)/(24-d.b);q.push({q:'¿Qué indica el delta-delta?',o:['Menor de 1: se suma acidosis hiperclorémica','Entre 1 y 2: brecha elevada pura','Mayor de 2: se suma alcalosis metabólica'],s:x<1?0:x<=2?1:2,x:`(${g} − 12) / (24 − ${d.b}) = ${coma(r(x,2))}.`,a:'(brecha − 12) / (24 − HCO₃).'})}}
   return q}
 function vistaPractica(){
-  document.title='Práctica de gasometrías | Ronda';if(!P)nuevoCaso();
+  document.title='Práctica de gasometrías | MedBolsillo';if(!P)nuevoCaso();
   const {d,R,q,n,r:rs,h,c}=P,fin=n>=q.length;
   const val=(a,b,u)=>`<div><span>${a}</span><b>${coma(b)}</b><small>${u}</small></div>`;
   vista.innerHTML=`<div class="barra"><button class="volver">‹ Volver</button><span class="hueco"></span><button class="limpiar" id="p-otro">Otro caso</button></div><div class="desliza"><main class="cuerpo"><h1>Práctica de gasometrías</h1>
@@ -1170,7 +1305,7 @@ function vistaPractica(){
   <div class="datos">${val('pH',r(d.ph,2),'')}${val('PaCO₂',d.co,'mmHg')}${val('HCO₃',d.b,'mEq/L')}${d.na?val('Sodio',d.na,'mEq/L')+val('Cloro',d.cl,'mEq/L'):''}</div>
   ${q.slice(0,Math.min(n+1,q.length)).map((x,i)=>{const res=rs[i];return`<section class="preg"${i==n?' id="p-act"':''}><h2>${i+1}. ${x.q}</h2>${res==null?`<div class="ops">${x.o.map((o,j)=>`<button type="button" data-r="${j}">${o}</button>`).join('')}</div><details><summary>Ver una pista</summary><div class="den"><p>${x.a}</p></div></details>`:
     `<p class="${res==x.s?'bien':'errado'}">${res==x.s?'Correcto: '+x.o[x.s]:`No es «${x.o[res]}». La respuesta es: ${x.o[x.s]}`}.</p><p>${coma(x.x)}</p>`}</section>`}).join('')}
-  ${fin?`<section class="dx" id="p-fin" style="--c:var(--n${R.n})"><p>Diagnóstico</p><p class="t">${R.titulo}</p><p>${c.f}</p></section><p class="guia">Respondió bien ${rs.filter((x,i)=>x==q[i].s).length} de ${q.length}. Casos resueltos sin errores: ${pMar.bien} de ${pMar.total}.</p><button class="grande" id="p-sig">Siguiente caso</button>`:''}
+  ${fin?`<section class="dx" id="p-fin" style="--c:var(--n${R.n})"><p>Diagnóstico</p><p class="t">${R.titulo}</p><p>${c.f}</p></section><p class="guia">Respondiste bien ${rs.filter((x,i)=>x==q[i].s).length} de ${q.length}. Casos resueltos sin errores: ${pMar.bien} de ${pMar.total}.</p><button class="grande" id="p-sig">Siguiente caso</button>`:''}
   <p class="guia">Casos ficticios con valores generados al azar.</p></main></div>`;
   $('.volver',vista).onclick=volver;
   const otro=()=>{nuevoCaso();vistaPractica()};$('#p-otro').onclick=otro;if($('#p-sig'))$('#p-sig').onclick=otro;
@@ -1181,13 +1316,14 @@ function vistaPractica(){
     const p=vista.querySelectorAll('.preg')[n];z.scrollTop+=p.getBoundingClientRect().top-z.getBoundingClientRect().top-12})}
 
 /* ---------- Instalación y uso sin internet ---------- */
-let sinRed=false,instala=null;
+let sinRed=false,swMal=false,instala=null;
 const instalada=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 function pieInstala(){const e=$('#instala');if(!e)return;const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1;
-  e.innerHTML=(sinRed?'<p class="lista">Lista para usar sin internet en este dispositivo.</p>':'')+(instalada||!sinRed?'':instala?'<button class="grande" id="b-ins">Instalar en este dispositivo</button>':ios?'<p>Para tenerla como app: abra esta página en Safari, toque Compartir y elija «Agregar a inicio».</p>':'<p>Para tenerla como app: abra el menú del navegador y elija «Instalar app» o «Agregar a pantalla de inicio».</p>');
+  const sw='serviceWorker'in navigator&&/^https?:$/.test(location.protocol);
+  e.innerHTML=(sinRed?'<p class="lista">Lista para usar sin internet en este dispositivo.</p>':sw&&!swMal?'<p>Preparando. Deja la app abierta unos segundos con señal.</p>':'<p>No disponible aquí. Abre la app desde su enlace publicado, en un navegador actualizado y fuera del modo privado.</p>')+(instalada||!sinRed?'':instala?'<button class="grande" id="b-ins">Instalar en este dispositivo</button>':ios?'<p>Para tenerla como app: abre esta página en Safari, toca Compartir y elige «Agregar a inicio».</p>':'<p>Para tenerla como app: abre el menú del navegador y elige «Instalar app» o «Agregar a pantalla de inicio».</p>');
   const b=$('#b-ins');if(b)b.onclick=async()=>{instala.prompt();await instala.userChoice;instala=null;pieInstala()}}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instala=e;pieInstala()});
-if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{sinRed=true;pieInstala()}).catch(()=>{});
+if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{sinRed=true;pieInstala()}).catch(()=>{swMal=true;pieInstala()});
 
 /* =====================================================================
    GUÍA DE HISTORIA CLÍNICA Y EXAMEN FÍSICO
@@ -1289,7 +1425,7 @@ const MOTIVOS=[
  p:['Disuria, polaquiuria, urgencia','Fiebre, escalofríos o dolor lumbar','Hematuria: al inicio, al final o total; ¿coágulos?','Chorro débil, goteo, nicturia, retención','Flujo vaginal o secreción uretral','Relaciones sexuales y última menstruación'],
  a:['Infecciones previas y cultivos','Cálculos','Próstata, sonda, cirugía','Diabetes, embarazo','Tabaco, si hay hematuria'],
  r:['Fiebre con dolor lumbar','Hipotensión o confusión','Anuria o globo vesical','Embarazo','Hematuria sin dolor en mayores de 35 años','Dolor testicular'],
- e:['Temperatura y signos vitales','Puñopercusión lumbar','Globo vesical','Genitales, si procede','Tacto rectal: próstata, sin masaje si sospecha prostatitis'],
+ e:['Temperatura y signos vitales','Puñopercusión lumbar','Globo vesical','Genitales, si procede','Tacto rectal: próstata, sin masaje si sospechas prostatitis'],
  g:['Sepsis urinaria','Obstrucción infectada','Torsión testicular','Cáncer de vejiga','Embarazo ectópico'],f:['Cistitis','Pielonefritis','Uretritis','Vaginitis','Hiperplasia prostática','Cálculos'],s:['qsofa','news2','kdigo']},
 {id:'sangrado-vaginal',n:'Sangrado vaginal',k:'embarazo aborto ginecologia metrorragia',
  p:['Última menstruación y ciclos habituales','Cantidad: toallas por hora, coágulos','¿Embarazo posible o confirmado? Semanas','Dolor: sitio y tipo','Relación con el coito','En embarazo avanzado: movimientos fetales, contracciones, salida de líquido'],
@@ -1299,7 +1435,7 @@ const MOTIVOS=[
  g:['Embarazo ectópico','Desprendimiento de placenta','Placenta previa','Cáncer de endometrio o cérvix','Hemorragia posparto'],f:['Aborto','Anovulación','Miomas','Pólipos','Anticonceptivos'],s:['eg','shock']}
 ];
 const HISTORIA=[
-['Antes de empezar',['Preséntese con nombre y que es estudiante','Confirme la identidad y pida permiso','Cierre la puerta o la cortina','Empiece con una pregunta abierta: «¿Qué lo trae hoy?» y no interrumpa']],
+['Antes de empezar',['Preséntate con nombre y que es estudiante','Confirma la identidad y pide permiso','Cierra la puerta o la cortina','Empieza con una pregunta abierta: «¿Qué lo trae hoy?» y no interrumpas']],
 ['Datos generales',['Edad, sexo, ocupación, residencia y procedencia','Quién da la información y si es confiable']],
 ['Motivo de consulta',['En pocas palabras, como lo dice el paciente','Tiempo de evolución']],
 ['Padecimiento actual',['Orden cronológico: ¿cuándo fue la última vez que se sintió bien?','Aparición, Localización, Intensidad, Carácter, Irradiación, Alivio y agravantes (ALICIA)','Síntomas acompañantes y lo que niega, si es relevante','Qué tomó, quién lo atendió y qué le dijeron','Cómo le afecta y qué le preocupa']],
@@ -1309,17 +1445,17 @@ const HISTORIA=[
 ['Antecedentes gineco-obstétricos',['Menarca, ciclos, última menstruación','Gestas, partos, cesáreas y abortos','Anticoncepción, citología y mamografía']],
 ['Antecedentes heredofamiliares',['Diabetes, hipertensión, infarto o ictus temprano','Cáncer: cuál y a qué edad','Muerte súbita']],
 ['Revisión por sistemas',['General: peso, apetito, fiebre, cansancio','Respiratorio y cardiovascular','Digestivo y urinario','Neurológico y musculoesquelético','Piel, endocrino y ánimo']],
-['Al cerrar',['Resuma y pregunte si falta algo','Explique qué sigue','Agradezca y lávese las manos']]
+['Al cerrar',['Resume y pregunta si falta algo','Explica qué sigue','Agradece y lávate las manos']]
 ];
 const EXAMEN=[
-{id:'general',n:'General y signos vitales',b:['Aspecto, postura, facies, hidratación, estado nutricional','Presión, pulso, respiración en un minuto, temperatura, saturación','Peso, talla e IMC','Piel, mucosas, adenopatías'],m:[['Llenado capilar','Presione el lecho ungueal 5 segundos y suelte','Más de 2 a 3 segundos: hipoperfusión'],['Ortostatismo','Presión acostado y al ponerse de pie, a 1 y 3 minutos','Baja 20 la sistólica o 10 la diastólica: hipotensión ortostática']]},
-{id:'cuello',n:'Cabeza y cuello',b:['Escleras, conjuntivas, pupilas','Oídos, nariz, orofaringe','Tráquea central','Tiroides y adenopatías'],m:[['Tiroides','Desde atrás, pida que trague mientras palpa','La tiroides sube al tragar; busque nódulos y bocio'],['Ingurgitación yugular','Cabecera a 45°, mida la altura del pulso sobre el ángulo esternal','Más de 3 cm: presión venosa elevada'],['Rigidez de nuca','Flexione el cuello en forma pasiva','Resistencia o dolor: irritación meníngea']]},
+{id:'general',n:'General y signos vitales',b:['Aspecto, postura, facies, hidratación, estado nutricional','Presión, pulso, respiración en un minuto, temperatura, saturación','Peso, talla e IMC','Piel, mucosas, adenopatías'],m:[['Llenado capilar','Presiona el lecho ungueal 5 segundos y suelta','Más de 2 a 3 segundos: hipoperfusión'],['Ortostatismo','Presión acostado y al ponerse de pie, a 1 y 3 minutos','Baja 20 la sistólica o 10 la diastólica: hipotensión ortostática']]},
+{id:'cuello',n:'Cabeza y cuello',b:['Escleras, conjuntivas, pupilas','Oídos, nariz, orofaringe','Tráquea central','Tiroides y adenopatías'],m:[['Tiroides','Desde atrás, pide que trague mientras palpa','La tiroides sube al tragar; busca nódulos y bocio'],['Ingurgitación yugular','Cabecera a 45°, mide la altura del pulso sobre el ángulo esternal','Más de 3 cm: presión venosa elevada'],['Rigidez de nuca','Flexiona el cuello en forma pasiva','Resistencia o dolor: irritación meníngea']]},
 {id:'respiratorio',n:'Respiratorio',b:['Inspección: patrón, músculos accesorios, forma del tórax','Palpación: expansión y frémito','Percusión: resonancia comparada','Auscultación: de arriba abajo, comparando lados'],m:[['Consolidación','Frémito aumentado, matidez, soplo tubárico, egofonía','Neumonía'],['Derrame pleural','Frémito disminuido, matidez, murmullo abolido','Líquido pleural'],['Neumotórax','Frémito disminuido, hiperresonancia, murmullo abolido','Aire pleural; si la tráquea se desvía con hipotensión, es a tensión'],['Crépitos y sibilancias','Finos al final de la inspiración; musicales en espiración','Edema o fibrosis; obstrucción bronquial']]},
-{id:'cardiovascular',n:'Cardiovascular',b:['Inspección y palpación: ápex, frémitos','Auscultación en 4 focos, con diafragma y campana','Pulsos periféricos comparados','Ingurgitación yugular y edema'],m:[['Estenosis aórtica','Soplo sistólico en crescendo-decrescendo, foco aórtico','Irradia a carótidas; pulso pequeño y tardío'],['Insuficiencia mitral','Soplo holosistólico en el ápex','Irradia a la axila'],['Insuficiencia aórtica','Soplo diastólico, sentado hacia adelante y en espiración','Pulso saltón y presión de pulso amplia'],['Estenosis mitral','Retumbo diastólico en el ápex, decúbito lateral izquierdo','Chasquido de apertura'],['Tercer ruido','Campana en el ápex, después del segundo ruido','Sobrecarga de volumen; puede ser normal en jóvenes'],['Reflujo hepatoyugular','Presione el abdomen de 10 a 15 segundos','Yugular elevada de forma sostenida: falla derecha']]},
-{id:'abdomen',n:'Abdomen',b:['Orden: inspección, auscultación, percusión, palpación','Rodillas flexionadas; zona dolorosa de último','Hígado, bazo, masas, hernias','Mire la cara del paciente mientras palpa'],m:[['Murphy','Presione bajo el reborde costal derecho e indique inspirar','Corta la inspiración por dolor: colecistitis'],['McBurney','Dolor a un tercio entre la espina ilíaca derecha y el ombligo','Apendicitis'],['Rovsing','Presione la fosa ilíaca izquierda','Duele la derecha: apendicitis'],['Psoas','Extienda la cadera derecha en decúbito lateral izquierdo','Dolor: apéndice retrocecal o absceso del psoas'],['Obturador','Flexione y rote hacia adentro la cadera derecha','Dolor: apéndice pélvico'],['Matidez cambiante','Percuta boca arriba y luego de lado','La matidez se desplaza: ascitis'],['Puñopercusión lumbar','Golpee suave sobre el ángulo costovertebral','Dolor: pielonefritis o cólico renal']]},
-{id:'neurologico',n:'Neurológico',b:['Estado mental, orientación y lenguaje','Pares craneales','Fuerza de 0 a 5, tono, reflejos de 0 a 4','Sensibilidad, coordinación y marcha'],m:[['Babinski','Estimule el borde externo de la planta hacia los dedos','Dorsiflexión del primer dedo: lesión de motoneurona superior (normal en lactantes)'],['Kernig','Cadera y rodilla a 90°, extienda la rodilla','Dolor o resistencia: irritación meníngea'],['Brudzinski','Flexione el cuello','Flexiona las caderas: irritación meníngea'],['Pronación','Brazos extendidos, palmas arriba, ojos cerrados','Cae y prona: debilidad piramidal leve'],['Romberg','De pie, pies juntos, cierra los ojos','Pierde el equilibrio al cerrar: falla propioceptiva o vestibular'],['Asterixis','Brazos extendidos, muñecas en extensión','Aleteo: encefalopatía hepática, urémica o por CO₂'],['Escala de fuerza','0 nada, 1 contracción, 2 sin gravedad, 3 contra gravedad, 4 contra resistencia, 5 normal','Compare siempre ambos lados']]},
-{id:'extremidades',n:'Extremidades y vascular',b:['Color, temperatura, trofismo, úlceras','Pulsos: femoral, poplíteo, tibial posterior, pedio','Edema: fóvea y nivel','Perímetro de pantorrillas'],m:[['TVP','Mida ambas pantorrillas 10 cm bajo la tuberosidad tibial','Más de 3 cm de diferencia suma en Wells. El signo de Homans no es confiable'],['Isquemia aguda','Dolor, palidez, falta de pulso, parestesia, parálisis, frialdad','Emergencia vascular'],['Índice tobillo-brazo','Sistólica del tobillo entre la del brazo','0,9 o menos: enfermedad arterial periférica']]},
-{id:'musculo',n:'Musculoesquelético',b:['Mirar, palpar, mover','Compare con el lado sano','Movilidad activa y luego pasiva','Examine la articulación de arriba y la de abajo'],m:[['Lasègue','Eleve la pierna extendida','Dolor bajo la rodilla entre 30 y 70°: radiculopatía L5 o S1'],['Lachman','Rodilla a 20 a 30°, tire de la tibia hacia adelante','Desplazamiento sin tope: ligamento cruzado anterior'],['Phalen y Tinel','Flexione las muñecas 60 segundos; percuta el nervio mediano','Hormigueo en territorio del mediano: túnel carpal'],['Artritis séptica','Articulación caliente con dolor a cualquier movimiento','Urgencia: requiere punción']]}
+{id:'cardiovascular',n:'Cardiovascular',b:['Inspección y palpación: ápex, frémitos','Auscultación en 4 focos, con diafragma y campana','Pulsos periféricos comparados','Ingurgitación yugular y edema'],m:[['Estenosis aórtica','Soplo sistólico en crescendo-decrescendo, foco aórtico','Irradia a carótidas; pulso pequeño y tardío'],['Insuficiencia mitral','Soplo holosistólico en el ápex','Irradia a la axila'],['Insuficiencia aórtica','Soplo diastólico, sentado hacia adelante y en espiración','Pulso saltón y presión de pulso amplia'],['Estenosis mitral','Retumbo diastólico en el ápex, decúbito lateral izquierdo','Chasquido de apertura'],['Tercer ruido','Campana en el ápex, después del segundo ruido','Sobrecarga de volumen; puede ser normal en jóvenes'],['Reflujo hepatoyugular','Presiona el abdomen de 10 a 15 segundos','Yugular elevada de forma sostenida: falla derecha']]},
+{id:'abdomen',n:'Abdomen',b:['Orden: inspección, auscultación, percusión, palpación','Rodillas flexionadas; zona dolorosa de último','Hígado, bazo, masas, hernias','Mira la cara del paciente mientras palpa'],m:[['Murphy','Presiona bajo el reborde costal derecho e indica inspirar','Corta la inspiración por dolor: colecistitis'],['McBurney','Dolor a un tercio entre la espina ilíaca derecha y el ombligo','Apendicitis'],['Rovsing','Presiona la fosa ilíaca izquierda','Duele la derecha: apendicitis'],['Psoas','Extiende la cadera derecha en decúbito lateral izquierdo','Dolor: apéndice retrocecal o absceso del psoas'],['Obturador','Flexiona y rota hacia adentro la cadera derecha','Dolor: apéndice pélvico'],['Matidez cambiante','Percute boca arriba y luego de lado','La matidez se desplaza: ascitis'],['Puñopercusión lumbar','Golpea suave sobre el ángulo costovertebral','Dolor: pielonefritis o cólico renal']]},
+{id:'neurologico',n:'Neurológico',b:['Estado mental, orientación y lenguaje','Pares craneales','Fuerza de 0 a 5, tono, reflejos de 0 a 4','Sensibilidad, coordinación y marcha'],m:[['Babinski','Estimula el borde externo de la planta hacia los dedos','Dorsiflexión del primer dedo: lesión de motoneurona superior (normal en lactantes)'],['Kernig','Cadera y rodilla a 90°, extiende la rodilla','Dolor o resistencia: irritación meníngea'],['Brudzinski','Flexiona el cuello','Flexiona las caderas: irritación meníngea'],['Pronación','Brazos extendidos, palmas arriba, ojos cerrados','Cae y prona: debilidad piramidal leve'],['Romberg','De pie, pies juntos, cierra los ojos','Pierde el equilibrio al cerrar: falla propioceptiva o vestibular'],['Asterixis','Brazos extendidos, muñecas en extensión','Aleteo: encefalopatía hepática, urémica o por CO₂'],['Escala de fuerza','0 nada, 1 contracción, 2 sin gravedad, 3 contra gravedad, 4 contra resistencia, 5 normal','Compara siempre ambos lados']]},
+{id:'extremidades',n:'Extremidades y vascular',b:['Color, temperatura, trofismo, úlceras','Pulsos: femoral, poplíteo, tibial posterior, pedio','Edema: fóvea y nivel','Perímetro de pantorrillas'],m:[['TVP','Mide ambas pantorrillas 10 cm bajo la tuberosidad tibial','Más de 3 cm de diferencia suma en Wells. El signo de Homans no es confiable'],['Isquemia aguda','Dolor, palidez, falta de pulso, parestesia, parálisis, frialdad','Emergencia vascular'],['Índice tobillo-brazo','Sistólica del tobillo entre la del brazo','0,9 o menos: enfermedad arterial periférica']]},
+{id:'musculo',n:'Musculoesquelético',b:['Mirar, palpar, mover','Compara con el lado sano','Movilidad activa y luego pasiva','Examina la articulación de arriba y la de abajo'],m:[['Lasègue','Eleva la pierna extendida','Dolor bajo la rodilla entre 30 y 70°: radiculopatía L5 o S1'],['Lachman','Rodilla a 20 a 30°, tira de la tibia hacia adelante','Desplazamiento sin tope: ligamento cruzado anterior'],['Phalen y Tinel','Flexiona las muñecas 60 segundos; percute el nervio mediano','Hormigueo en territorio del mediano: túnel carpal'],['Artritis séptica','Articulación caliente con dolor a cualquier movimiento','Urgencia: requiere punción']]}
 ];
 const GUIAS=[...MOTIVOS.map(m=>({id:m.id,n:m.n,k:'motivo de consulta '+m.k})),{id:'historia',n:'Historia clínica completa',k:'anamnesis interrogatorio antecedentes'},...EXAMEN.map(x=>({id:'ef-'+x.id,n:'Examen: '+x.n.toLowerCase(),k:'examen fisico maniobras signo '+x.m.map(y=>y[0]).join(' ')}))];
 function vistaGuia(id){
@@ -1330,13 +1466,13 @@ function vistaGuia(id){
   else if(id=='historia'){t='Historia clínica completa';h=`<p class="desc">El orden habitual y qué incluir en cada parte.</p>${HISTORIA.map(([a,l])=>`<h2>${a}</h2>${li(l)}`).join('')}`}
   else if(ef){t='Examen '+ef.n[0].toLowerCase()+ef.n.slice(1);h=`<h2>Secuencia</h2>${li(ef.b)}<h2>Maniobras y hallazgos</h2><div class="maniobras">${ef.m.map(([a,b,c])=>`<div><h3>${a}</h3><p>${b}.</p><p><b>Indica:</b> ${c}.</p></div>`).join('')}</div>`}
   else{location.hash='paciente';return}
-  document.title=t+' | Ronda';
-  vista.innerHTML=`<div class="barra"><button class="volver">‹ Volver</button><span class="hueco"></span></div><div class="desliza"><main class="cuerpo guia-c"><h1>${t}</h1>${h}<p class="guia">Lista de apoyo para no olvidar lo importante. No es exhaustiva ni sustituye las guías de su hospital.</p></main></div>`;
+  document.title=t+' | MedBolsillo';
+  vista.innerHTML=`<div class="barra"><button class="volver">‹ Volver</button><span class="hueco"></span></div><div class="desliza"><main class="cuerpo guia-c"><h1>${t}</h1>${h}<p class="guia">Lista de apoyo para no olvidar lo importante. No es exhaustiva ni sustituye las guías de tu hospital.</p></main></div>`;
   $('.volver',vista).onclick=volver}
 
 /* =====================================================================
    ARMAR UN CASO. Los datos solo viven en la memoria mientras la app está abierta.
-   [id, título, ayuda, líneas]   Para cambiar el formato, edite u ordene esta lista.
+   [id, título, ayuda, líneas]   Para cambiar el formato, edita u ordena esta lista.
    ===================================================================== */
 const CASO=[
 ['Motivo de consulta',[['mc','Motivo de consulta','Dolor torácico',1],['ev','Tiempo de evolución','3 horas',1],['pa','Padecimiento actual','Cronología, características, acompañantes y lo que niega',5]]],
@@ -1364,22 +1500,23 @@ function textoCaso(fmt){
   if(g('lab')||g('gab'))o.push('ESTUDIOS\n'+[g('lab')&&'Laboratorio: '+fin(g('lab')),g('gab')&&'Gabinete: '+fin(g('gab'))].filter(Boolean).join('\n'));
   if(g('idx'))o.push('IMPRESIÓN DIAGNÓSTICA\n'+fin(g('idx')));if(g('plan'))o.push('PLAN\n'+fin(g('plan')));return o.join('\n\n')}
 function vistaCaso(){
-  document.title='Armar un caso | Ronda';const val=k=>esc(C[k]??'');
+  document.title='Armar un caso | MedBolsillo';const val=k=>esc(C[k]??'');
   const area=([k,t,h,l])=>`<div class="ct" data-c="${k}"><label for="c-${k}">${t}</label><textarea id="c-${k}" name="${k}" rows="${l}" placeholder="${esc(h)}">${val(k)}</textarea></div>`;
   const seg=(k,l)=>`<div class="lado">${l.map(([x,n])=>`<label class="op"><input type="radio" name="${k}" value="${x}"${C[k]==x?' checked':''}><span>${n}</span></label>`).join('')}</div>`;
-  vista.innerHTML=`${barra()}<div class="desliza"><main class="cuerpo guia-c"><h1>Armar un caso</h1><p class="desc">Llene lo que tenga y copie el texto ordenado. No tiene que completar todo.</p><p class="alerta nota">No escriba nombre, cédula ni expediente. Nada se guarda: al cerrar la app se borra, así que copie el texto antes.</p>
+  vista.innerHTML=`${barra()}<div class="desliza"><main class="cuerpo guia-c"><h1>Armar un caso</h1><p class="desc">Llena lo que tengas y copia el texto ordenado. No tienes que completar todo.</p><p class="alerta nota">No escribas nombre, cédula ni expediente. Nada se guarda: al cerrar la app se borra, así que copia el texto antes.</p>
   <form autocomplete="off"><h2>Paciente</h2><div class="cfila"><div class="ct"><label for="c-edad">Edad</label><input id="c-edad" name="edad" inputmode="numeric" value="${val('edad')}"></div><div class="ct"><label for="c-uni">Unidad</label><select id="c-uni" name="uni">${['años','meses','días'].map(u=>`<option${(C.uni||'años')==u?' selected':''}>${u}</option>`).join('')}</select></div></div>
   <fieldset><legend>Sexo</legend>${seg('sx',[['F','Mujer'],['M','Hombre']])}</fieldset><div class="ct"><label for="c-ocu">Ocupación y procedencia</label><input id="c-ocu" name="ocu" value="${val('ocu')}"></div>
-  ${CASO.map(([t,l],i)=>`<h2>${t}</h2>${i==2?`<div class="vit">${VITALES.map(([k,n,,,u])=>`<div class="ct" data-c="${k}"><label for="c-${k}">${n} <small>${u}</small></label><input id="c-${k}" name="${k}" inputmode="decimal" value="${val(k)}"></div>`).join('')}</div><div class="ct"><label for="c-o2">Oxígeno</label><input id="c-o2" name="o2" placeholder="Aire ambiente, o litros y dispositivo" value="${val('o2')}"></div>`:''}${l.map(area).join('')}`).join('')}</form>
+  ${CASO.map(([t,l],i)=>`<h2>${t}</h2>${i==2?`<div class="vit">${VITALES.map(([k,n,,,u])=>`<div class="ct" data-c="${k}"><label for="c-${k}">${n} <small>${u}</small></label><input id="c-${k}" name="${k}" inputmode="decimal" autocomplete="off" value="${val(k)}"><span class="ref-n"></span></div>`).join('')}</div><div id="c-crit" role="status"></div><div class="ct"><label for="c-o2">Oxígeno</label><input id="c-o2" name="o2" placeholder="Aire ambiente, o litros y dispositivo" value="${val('o2')}"></div>`:''}${l.map(area).join('')}`).join('')}</form>
   <h2 id="c-txt">Texto del caso</h2><div class="evo dos">${[['completa','Historia completa'],['corta','Presentación oral']].map(([k,n])=>`<button type="button" data-f="${k}">${n}</button>`).join('')}</div><p class="formula" id="c-out"></p><p class="guia" id="c-falta"></p></main></div><div class="tira"><div class="res"><div class="lec" style="--c:var(--nx)"><b id="c-est"></b><span id="c-est2"></span></div><button class="copiar" id="c-cop" type="button">Copiar</button></div></div>`;
   const f=$('form',vista),crece=e=>{e.style.height='auto';e.style.height=e.scrollHeight+2+'px'};
   const act=()=>{for(const e of f.elements)if(e.name&&(e.type!='radio'||e.checked))C[e.name]=e.value;
-    let mal=0;for(const [k,,a,z] of VITALES){const x=leeNum(C[k],a,z),m=!!x?.e;f.elements[k].classList.toggle('mal',m);mal+=m}
+    let mal=0;const cr=[];for(const [k,,a,z] of VITALES){const x=leeNum(C[k],a,z),m=!!x?.e;f.elements[k].classList.toggle('mal',m);mal+=m;const ad=(C.uni||'años')=='años'&&!(C.edad&&+C.edad<18),q=VITALES.find(y=>y[0]==k)[1],o=ad?refDe(q):null,s=estadoRef(o,typeof x=='number'?x:null),el=$(`[data-c=${k}] .ref-n`,f);pintaRef(el,o,s,1);f.elements[k].classList.toggle('aviso',s.c=='aviso');f.elements[k].classList.toggle('crit',s.c=='crit');if(s.m)cr.push(`<p class="alerta">${q} crítica (${coma(x)}). ${s.m}</p>`)}
+    const zc=$('#c-crit'),hc=cr.join('');if(zc.dataset.h!=hc){zc.dataset.h=hc;zc.innerHTML=hc}
     if(leeNum(C.vs,30,300)<=leeNum(C.vd,10,200)&&C.vs&&C.vd){f.elements.vd.classList.add('mal');mal++}
     $('[data-c=ago]',f).hidden=C.sx=='M';
     const t=textoCaso(cFmt),L=[['edad','edad'],['sx','sexo'],['mc','motivo de consulta'],['ev','tiempo de evolución'],['pa','padecimiento actual'],['app','antecedentes patológicos'],['med','medicamentos'],['ale','alergias'],['vs','signos vitales'],['idx','impresión diagnóstica'],['plan','plan']].filter(([k])=>!(C[k]||'').trim()).map(x=>x[1]);
-    $('#c-out').textContent=t||'Aquí aparece el texto conforme llena los datos.';$('#c-falta').textContent=t&&L.length?'Aún falta: '+L.join(', ')+'.':'';
-    $('#c-est').textContent=mal?'Revise los signos vitales':!t?'Empiece por la edad y el motivo':L.length?`Faltan ${L.length} de 11 partes clave`:'Caso completo';$('#c-est2').textContent=mal?'Lo marcado en rojo no se incluye en el texto.':'';$('#c-cop').disabled=!t;
+    $('#c-out').textContent=t||'Aquí aparece el texto conforme llenas los datos.';$('#c-falta').textContent=t&&L.length?'Aún falta: '+L.join(', ')+'.':'';
+    $('#c-est').textContent=mal?'Revisa los signos vitales':!t?'Empieza por la edad y el motivo':L.length?`Faltan ${L.length} de 11 partes clave`:'Caso completo';$('#c-est2').textContent=mal?'Lo marcado en rojo no se incluye en el texto.':'';$('#c-cop').disabled=!t;
     vista.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f==cFmt))};
   f.oninput=e=>{if(e.target.tagName=='TEXTAREA')crece(e.target);act()};f.onsubmit=e=>e.preventDefault();
   vista.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{cFmt=b.dataset.f;act()});
@@ -1407,26 +1544,26 @@ function ecg({fc,rit,p,pr,qrs,qt,sx,d1,avf,d2,rama,sup=[],inf=[],s1,r5}){
     else if(p=='m')R='Bloqueo AV de segundo grado Mobitz II';
     else if(p=='c')R=fc!=null&&fc>100?'Disociación AV con taquicardia':'Bloqueo AV completo (tercer grado)';
     else if(p=='n'){if(rit=='i')R=ancho?'Irregular de QRS ancho sin P':'Fibrilación auricular';
-      else if(rit=='p')R='Sin P, con pausas o agrupación: valore extrasístoles o bloqueo';
+      else if(rit=='p')R='Sin P, con pausas o agrupación: valora extrasístoles o bloqueo';
       else if(fc==null)R='Sin P visible: falta la frecuencia para orientar';
-      else if(fc>100)R=ancho?'Taquicardia regular de QRS ancho':fc>=140?'Taquicardia supraventricular':'Taquicardia regular sin P visible: valore flutter 2:1 o supraventricular';
+      else if(fc>100)R=ancho?'Taquicardia regular de QRS ancho':fc>=140?'Taquicardia supraventricular':'Taquicardia regular sin P visible: valora flutter 2:1 o supraventricular';
       else R=ancho?'Ritmo de escape ventricular o idioventricular':'Ritmo de la unión'}
-    else R=rit=='i'?'P de varias formas o ectópica: valore ritmo auricular multifocal':'Ritmo auricular ectópico o de la unión';
+    else R=rit=='i'?'P de varias formas o ectópica: valora ritmo auricular multifocal':'Ritmo auricular ectópico o de la unión';
     l.push(['Ritmo',R]);if(!(sin&&rit=='r'&&fc>=60&&fc<=100))D(R,sin?1:2);
-    if(p=='m'||p=='c')A(p=='m'?'Mobitz II puede pasar a bloqueo completo: avise y mantenga monitoreado.':fc>100?'Disociación AV con taquicardia sugiere taquicardia ventricular: emergencia.':'Bloqueo AV completo: avise de inmediato, puede requerir marcapasos.');
-    if(p=='n'&&fc>100&&ancho)A(rit=='i'?'QRS ancho e irregular: valore fibrilación con preexcitación o torsades. Avise de inmediato.':'Taquicardia de QRS ancho: se maneja como ventricular hasta demostrar lo contrario.')}
-  if(fc!=null&&(fc<40||fc>150)&&!al.length)A(`Frecuencia de ${r(fc)}: revise de inmediato cómo está el paciente.`);
+    if(p=='m'||p=='c')A(p=='m'?'Mobitz II puede pasar a bloqueo completo: avisa y mantén el monitoreo.':fc>100?'Disociación AV con taquicardia sugiere taquicardia ventricular: emergencia.':'Bloqueo AV completo: avisa de inmediato, puede requerir marcapasos.');
+    if(p=='n'&&fc>100&&ancho)A(rit=='i'?'QRS ancho e irregular: valora fibrilación con preexcitación o torsades. Avisa de inmediato.':'Taquicardia de QRS ancho: se maneja como ventricular hasta demostrar lo contrario.')}
+  if(fc!=null&&(fc<40||fc>150)&&!al.length)A(`Frecuencia de ${r(fc)}: revisa de inmediato cómo está el paciente.`);
   // PR
-  if(pr!=null&&!['n','f'].includes(p)){const t=pr<120?'corto':pr<=200?'normal':'prolongado';l.push(['PR',`${r(pr)} ms, ${t}`]);if(pr<120)D('PR corto: busque onda delta (preexcitación)');else if(pr>200&&(sin||!p))D('Bloqueo AV de primer grado')}
+  if(pr!=null&&!['n','f'].includes(p)){const t=pr<120?'corto':pr<=200?'normal':'prolongado';l.push(['PR',`${r(pr)} ms, ${t}`]);if(pr<120)D('PR corto: busca onda delta (preexcitación)');else if(pr>200&&(sin||!p))D('Bloqueo AV de primer grado')}
   // QRS
   if(qrs!=null){l.push(['QRS',`${r(qrs)} ms, ${ancho?'ancho':qrs>110?'levemente prolongado':'normal'}`]);
-    if(ancho){const t={d:'Bloqueo completo de rama derecha',i:'Bloqueo completo de rama izquierda'}[rama]||'QRS ancho sin patrón de rama: valore hiperkalemia, fármacos, marcapasos o preexcitación';D(t,rama?1:2);l.push(['Conducción',t])}}
+    if(ancho){const t={d:'Bloqueo completo de rama derecha',i:'Bloqueo completo de rama izquierda'}[rama]||'QRS ancho sin patrón de rama: valora hiperkalemia, fármacos, marcapasos o preexcitación';D(t,rama?1:2);l.push(['Conducción',t])}}
   // eje
-  if(d1&&avf){let e=d1=='+'?(avf=='+'?'Normal':d2=='+'?'Normal (entre 0 y −30°)':d2=='-'?'Desviado a la izquierda':'Entre 0 y −90°: mire DII para definir'):(avf=='+'?'Desviado a la derecha':'Extremo');l.push(['Eje',e]);if(/Desviado|Extremo/.test(e))D('Eje '+e.toLowerCase())}
+  if(d1&&avf){let e=d1=='+'?(avf=='+'?'Normal':d2=='+'?'Normal (entre 0 y −30°)':d2=='-'?'Desviado a la izquierda':'Entre 0 y −90°: mira DII para definir'):(avf=='+'?'Desviado a la derecha':'Extremo');l.push(['Eje',e]);if(/Desviado|Extremo/.test(e))D('Eje '+e.toLowerCase())}
   // QTc
   if(qt!=null&&fc!=null){const rr=60/fc,b=fc>=60&&fc<=100,q=Math.round(b?qt/Math.sqrt(rr):qt/Math.cbrt(rr)),c=sx=='F'?460:450;
     l.push(['QTc',`${q} ms (${b?'Bazett':'Fridericia'}), ${q>=500?'muy prolongado':q>c?'prolongado':q<350?'corto':'normal'}${ancho?'. Sobrestimado por el QRS ancho':''}`]);
-    if(q>=500){D('QTc muy prolongado',3);if(!ancho)A('QTc de 500 ms o más: riesgo de torsades. Revise fármacos, potasio, magnesio y calcio.')}else if(q>c)D('QTc prolongado');else if(q<350)D('QTc corto')}
+    if(q>=500){D('QTc muy prolongado',3);if(!ancho)A('QTc de 500 ms o más: riesgo de torsades. Revisa fármacos, potasio, magnesio y calcio.')}else if(q>c)D('QTc prolongado');else if(q<350)D('QTc corto')}
   // hipertrofia
   if(s1!=null&&r5!=null){const k=s1+r5;l.push(['Sokolow-Lyon',`${r(k)} mm, ${k>=35?'cumple criterio':'no cumple'}`]);if(k>=35)D('Criterio de voltaje de hipertrofia ventricular izquierda')}
   // ST
@@ -1434,30 +1571,30 @@ function ecg({fc,rit,p,pr,qrs,qt,sx,d1,avf,d2,rama,sup=[],inf=[],s1,r5}){
   if(sup.length){l.push(['ST elevado',sup.join(', ')]);
     if(par(sup)){const te=TERR.filter(([,d])=>d.filter(x=>sup.includes(x)).length>=(d.length==4?1:1)&&(CONT.some(([a,b])=>sup.includes(a)&&sup.includes(b)&&(d.includes(a)||d.includes(b))))&&d.some(x=>sup.includes(x))),nom=te.map(x=>x[0]);
       const difuso=nom.includes('inferior')&&nom.includes('lateral')&&nom.includes('anterior')&&!inf.some(x=>!['aVR','V1'].includes(x));
-      if(difuso){D('Elevación difusa del ST',3);A('Elevación difusa sin depresión recíproca: puede ser pericarditis, pero descarte infarto con la clínica, troponina y ECG seriados.')}
-      else{const nm=nom.length>1?nom.slice(0,-1).join(', ')+' y '+nom.at(-1):nom[0];if(ancho&&rama=='i'&&sup.every(x=>['V1','V2','V3'].includes(x))){D('ST elevado en V1 a V3, esperable con bloqueo de rama izquierda',2);A('El bloqueo de rama izquierda eleva el ST por sí solo y puede ocultar un infarto. Si hay dolor torácico, aplique Sgarbossa y avise de inmediato.')}else{D(`Elevación del ST, territorio ${nm}`,3);A('Posible infarto con elevación del ST: emergencia. Avise de inmediato.');l.push(['Arteria probable',[...new Set(te.map(x=>x[2]))].join('; ')])}}
-      if(nom.includes('inferior')&&!difuso)l.push(['Siguiente paso','Tome V3R y V4R: busque infarto del ventrículo derecho']);
-      if(ancho&&rama=='i')l.push(['Atención','Con bloqueo de rama izquierda el ST se eleva sin infarto. Use los criterios de Sgarbossa'])}
-    else if(!sup.every(x=>x=='aVR'))D('Elevación del ST en derivaciones no contiguas: correlacione y repita',2)}
+      if(difuso){D('Elevación difusa del ST',3);A('Elevación difusa sin depresión recíproca: puede ser pericarditis, pero descarta infarto con la clínica, troponina y ECG seriados.')}
+      else{const nm=nom.length>1?nom.slice(0,-1).join(', ')+' y '+nom.at(-1):nom[0];if(ancho&&rama=='i'&&sup.every(x=>['V1','V2','V3'].includes(x))){D('ST elevado en V1 a V3, esperable con bloqueo de rama izquierda',2);A('El bloqueo de rama izquierda eleva el ST por sí solo y puede ocultar un infarto. Si hay dolor torácico, aplica Sgarbossa y avisa de inmediato.')}else{D(`Elevación del ST, territorio ${nm}`,3);A('Posible infarto con elevación del ST: emergencia. Avisa de inmediato.');l.push(['Arteria probable',[...new Set(te.map(x=>x[2]))].join('; ')])}}
+      if(nom.includes('inferior')&&!difuso)l.push(['Siguiente paso','Toma V3R y V4R: busca infarto del ventrículo derecho']);
+      if(ancho&&rama=='i')l.push(['Atención','Con bloqueo de rama izquierda el ST se eleva sin infarto. Usa los criterios de Sgarbossa'])}
+    else if(!sup.every(x=>x=='aVR'))D('Elevación del ST en derivaciones no contiguas: correlaciona y repite',2)}
   if(inf.length){l.push(['ST deprimido',inf.join(', ')]);
     const post=['V1','V2','V3'].filter(x=>inf.includes(x)).length>=2;
-    if(sup.includes('aVR')&&inf.length>=6){D('Depresión difusa del ST con elevación en aVR',3);A('Puede ser isquemia grave por tronco o tres vasos: avise de inmediato.')}
-    else if(post&&!sup.some(x=>/^V/.test(x))){D('Depresión del ST de V1 a V3: descarte infarto posterior',3);A('Tome V7, V8 y V9: 0,5 mm de elevación sugiere infarto posterior.')}
-    else if(par(inf)&&!par(sup)){D('Depresión del ST: posible isquemia',2);l.push(['Siguiente paso','Repita el ECG y mida troponina'])}}
+    if(sup.includes('aVR')&&inf.length>=6){D('Depresión difusa del ST con elevación en aVR',3);A('Puede ser isquemia grave por tronco o tres vasos: avisa de inmediato.')}
+    else if(post&&!sup.some(x=>/^V/.test(x))){D('Depresión del ST de V1 a V3: descarta infarto posterior',3);A('Toma V7, V8 y V9: 0,5 mm de elevación sugiere infarto posterior.')}
+    else if(par(inf)&&!par(sup)){D('Depresión del ST: posible isquemia',2);l.push(['Siguiente paso','Repite el ECG y mide troponina'])}}
   const listo=l.length>0,normal=!dx.length&&sin&&rit=='r'&&fc!=null&&pr!=null&&qrs!=null;
-  return{l,al,dx,n:al.length?3:n,listo,normal,t:al.length&&dx.length?dx.slice().sort((a,b)=>/ST/.test(b)-/ST/.test(a))[0]:dx[0]||(normal?'Sin alteraciones en lo que marcó':'Sin alteraciones hasta ahora')}}
+  return{l,al,dx,n:al.length?3:n,listo,normal,t:al.length&&dx.length?dx.slice().sort((a,b)=>/ST/.test(b)-/ST/.test(a))[0]:dx[0]||(normal?'Sin alteraciones en lo que marcaste':'Sin alteraciones hasta ahora')}}
 
 let EC={},ecAntes=false;
 const ECN={cg:[.5,15],n10:[1,50],fc:[10,350],pr:[40,600],qrs:[30,300],qt:[150,800],s1:[0,70],r5:[0,70]};
 function vistaECG(){
-  document.title='Electrocardiograma | Ronda';const v=k=>esc(EC[k]??'');
+  document.title='Electrocardiograma | MedBolsillo';const v=k=>esc(EC[k]??'');
   const num=(k,t,u,h='')=>`<div class="ct"><label for="e-${k}">${t} <small>${u}</small></label><input id="e-${k}" name="${k}" inputmode="decimal" autocomplete="off" value="${v(k)}">${h?`<p class="ay">${h}</p>`:''}</div>`;
   const rad=(k,t,o,corto)=>`<fieldset id="f-${k}"><legend>${t}</legend><div class="${corto?'lado':''}">${o.map(([x,n])=>`<label class="op"><input type="radio" name="${k}" value="${x}"${EC[k]==x?' checked':''}><span>${n}</span></label>`).join('')}</div></fieldset>`;
   const chips=(k,t)=>`<fieldset><legend>${t}</legend><div class="chips">${DER.map(d=>`<label><input type="checkbox" name="${k}" value="${d}"${(EC[k]||[]).includes(d)?' checked':''}><span>${d}</span></label>`).join('')}</div></fieldset>`;
   const sec=(n,t,h)=>`<h2>${n}. ${t}</h2>${h}`;
-  vista.innerHTML=`${barra()}<div class="desliza"><main class="cuerpo guia-c"><h1>Electrocardiograma</h1><p class="desc">Llene lo que vea en el trazo, en orden. El resultado se arma solo.</p>${Object.values(EC).some(x=>Array.isArray(x)?x.length:x)?avisoPrevio:''}<a class="practica-l" href="#practica-ecg" style="margin:0 0 6px">Practicar ritmos con trazados</a>
+  vista.innerHTML=`${barra()}<div class="desliza"><main class="cuerpo guia-c"><h1>Electrocardiograma</h1><p class="desc">Llena lo que veas en el trazo, en orden. El resultado se arma solo.</p>${Object.values(EC).some(x=>Array.isArray(x)?x.length:x)?avisoPrevio:''}<a class="practica-l" href="#practica-ecg" style="margin:0 0 6px">Practicar ritmos con trazados</a>
   <form autocomplete="off">
-  ${sec(1,'Frecuencia',`<p class="ay">Use una de las tres formas. Si es irregular, cuente QRS en 10 segundos.</p><div class="tres3">${num('cg','Cuadros grandes','entre dos R')}${num('n10','QRS en 10 s','los que cuente')}${num('fc','Frecuencia','lpm')}</div>`)}
+  ${sec(1,'Frecuencia',`<p class="ay">Usa una de las tres formas. Si es irregular, cuenta QRS en 10 segundos.</p><div class="tres3">${num('cg','Cuadros grandes','entre dos R')}${num('n10','QRS en 10 s','los que cuentes')}${num('fc','Frecuencia','lpm')}</div>`)}
   ${sec(2,'Regularidad',rad('rit','Distancia entre las R',[['r','Regular'],['p','Irregular con un patrón o latidos prematuros'],['i','Irregular sin ningún patrón']]))}
   ${sec(3,'Onda P',rad('p','¿Qué relación hay entre P y QRS?',ECGP))}
   ${sec(4,'Intervalos',`<p class="ay">Un cuadro pequeño son 40 ms y uno grande 200 ms, a 25 mm/s.</p><div class="tres3">${num('pr','PR','ms','120 a 200')}${num('qrs','QRS','ms','Menos de 120')}${num('qt','QT','ms','Medir en DII o V5')}</div>${rad('sx','Sexo, para el QTc y el ST',[['F','Mujer'],['M','Hombre']],1)}${rad('rama','El QRS es ancho. ¿Qué forma tiene?',[['d','rSR′ en V1 y S ancha en DI y V6: rama derecha'],['i','QS o rS en V1 y R ancha, sin Q, en V6: rama izquierda'],['x','Ninguna de las dos']])}`)}
@@ -1466,10 +1603,10 @@ function vistaECG(){
   ${sec(7,'Voltaje',`<div class="cfila">${num('s1','S en V1','mm')}${num('r5','R en V5 o V6','la mayor, mm')}</div>`)}</form>
   <h2 id="e-inf">Informe</h2><div id="e-out" aria-live="polite"></div>
   <h2>Para repasar</h2>
-  <details><summary>Infarto: derivaciones y arteria</summary><div class="den">${dl([['DII, DIII, aVF','Inferior. Coronaria derecha, a veces circunfleja'],['V1, V2','Septal. Descendente anterior'],['V3, V4','Anterior. Descendente anterior'],['DI, aVL, V5, V6','Lateral. Circunfleja o ramas de la descendente anterior'],['V7 a V9','Posterior. Se sospecha por ST deprimido en V1 a V3'],['V3R, V4R','Ventrículo derecho. Tómelas en todo infarto inferior']],'cortes')}<p>El ST debe estar elevado en dos derivaciones contiguas, medido en el punto J. La depresión en el territorio opuesto (cambio recíproco) apoya infarto.</p></div></details>
+  <details><summary>Infarto: derivaciones y arteria</summary><div class="den">${dl([['DII, DIII, aVF','Inferior. Coronaria derecha, a veces circunfleja'],['V1, V2','Septal. Descendente anterior'],['V3, V4','Anterior. Descendente anterior'],['DI, aVL, V5, V6','Lateral. Circunfleja o ramas de la descendente anterior'],['V7 a V9','Posterior. Se sospecha por ST deprimido en V1 a V3'],['V3R, V4R','Ventrículo derecho. Tómalas en todo infarto inferior']],'cortes')}<p>El ST debe estar elevado en dos derivaciones contiguas, medido en el punto J. La depresión en el territorio opuesto (cambio recíproco) apoya infarto.</p></div></details>
   <details><summary>Valores normales</summary><div class="den">${dl([['Frecuencia','60 a 100 lpm'],['P','Menos de 120 ms y hasta 2,5 mm en DII'],['PR','120 a 200 ms'],['QRS','Hasta 110 ms; 120 o más es bloqueo completo'],['QTc','Hasta 450 ms en hombre y 460 en mujer'],['Eje','−30 a 90°']],'cortes')}</div></details>
   <details><summary>Electrolitos y fármacos</summary><div class="den">${dl([['Hiperkalemia','T picudas, luego P plana, PR largo, QRS ancho y onda sinusoidal'],['Hipokalemia','T aplanada, onda U, ST deprimido'],['Hipercalcemia','QT corto'],['Hipocalcemia','QT largo a expensas del ST'],['Digoxina','ST en cubeta y QT corto'],['TEP','Taquicardia sinusal; S1Q3T3 es poco frecuente'],['Pericarditis','ST elevado cóncavo y difuso, PR deprimido']],'cortes')}</div></details>
-  <section class="info"><h2>A tener en cuenta</h2><ul><li>Verifique primero nombre, fecha, velocidad de 25 mm/s y calibración de 10 mm/mV.</li><li>Compare siempre con un ECG previo.</li><li>Un ECG normal no descarta infarto. Si el dolor sigue, repítalo.</li><li>La app interpreta lo que usted marca; no lee el trazo.</li></ul><h2>Referencia</h2><p class="ref">Thygesen K et al. Cuarta definición universal de infarto. Circulation 2018;138:e618-e651. Surawicz B et al. AHA/ACCF/HRS. Circulation 2009;119:e235-e240.</p></section></main></div>
+  <section class="info"><h2>A tener en cuenta</h2><ul><li>Verifica primero nombre, fecha, velocidad de 25 mm/s y calibración de 10 mm/mV.</li><li>Compara siempre con un ECG previo.</li><li>Un ECG normal no descarta infarto. Si el dolor sigue, repítelo.</li><li>La app interpreta lo que tú marcas; no lee el trazo.</li></ul><h2>Referencia</h2><p class="ref">Thygesen K et al. Cuarta definición universal de infarto. Circulation 2018;138:e618-e651. Surawicz B et al. AHA/ACCF/HRS. Circulation 2009;119:e235-e240.</p></section></main></div>
   <div class="tira"><div class="res"><div class="lec" id="e-lec"></div><button class="copiar" type="button" id="e-cop">Copiar</button></div></div>`;
   const f=$('form',vista);let txt='';
   const act=()=>{
@@ -1478,13 +1615,13 @@ function vistaECG(){
     if(x.fc==null&&!mal.includes('fc')){if(x.n10!=null)x.fc=x.n10*6;else if(x.cg!=null)x.fc=300/x.cg}
     f.elements.fc.placeholder=x.fc!=null?r(x.fc):'';
     const an=x.qrs>=120;$('#f-rama').hidden=!an;$('#f-d2').hidden=!(EC.d1=='+'&&EC.avf=='-');
-    $('#e-um').textContent='Marque las que lleguen a 1 mm. En V2 y V3 se pide más: '+(EC.sx=='F'?'1,5 mm en mujeres.':EC.sx=='M'?'2 mm en hombres de 40 o más, 2,5 mm si es menor.':'1,5 mm en mujeres; 2 mm en hombres de 40 o más, 2,5 mm si es menor.');
+    $('#e-um').textContent='Marca las que lleguen a 1 mm. En V2 y V3 se pide más: '+(EC.sx=='F'?'1,5 mm en mujeres.':EC.sx=='M'?'2 mm en hombres de 40 o más, 2,5 mm si es menor.':'1,5 mm en mujeres; 2 mm en hombres de 40 o más, 2,5 mm si es menor.');
     const R=ecg({...EC,...{cg:null,n10:null,fc:null,pr:null,qrs:null,qt:null,s1:null,r5:null},...x,rama:an?EC.rama:''});
     const L=$('#e-lec');$('#e-cop').hidden=!R.listo||mal.length>0;
-    if(mal.length){L.style='--c:var(--n3)';L.innerHTML='<b>Revise los valores marcados</b>';$('#e-out').innerHTML='';return}
-    if(!R.listo){L.style='--c:var(--nx)';L.innerHTML='<b>Empiece por la frecuencia</b><span>El informe aparece conforme llena.</span>';$('#e-out').innerHTML='<p class="guia">Aún no hay datos.</p>';return}
+    if(mal.length){L.style='--c:var(--n3)';L.innerHTML='<b>Revisa los valores marcados</b>';$('#e-out').innerHTML='';return}
+    if(!R.listo){L.style='--c:var(--nx)';L.innerHTML='<b>Empieza por la frecuencia</b><span>El informe aparece conforme llenas.</span>';$('#e-out').innerHTML='<p class="guia">Aún no hay datos.</p>';return}
     L.style=`--c:var(--n${R.n})`;L.innerHTML=`<b>${coma(R.t)}</b><span>${R.al.length?coma(R.al[0]):R.dx.length>1?`Y ${R.dx.length-1} ${R.dx.length==2?'hallazgo':'hallazgos'} más en el informe.`:''}</span>`;
-    $('#e-out').innerHTML=R.al.map(a=>`<p class="alerta">${coma(a)}</p>`).join('')+dl(R.l)+(R.dx.length?`<p><b>Conclusión</b></p><ul>${R.dx.map(a=>`<li>${coma(a)}</li>`).join('')}</ul>`:`<p>${R.normal?'Ritmo sinusal con frecuencia, PR y QRS normales, según lo que marcó.':'Sin alteraciones en lo que ha marcado.'}</p>`);
+    $('#e-out').innerHTML=R.al.map(a=>`<p class="alerta">${coma(a)}</p>`).join('')+dl(R.l)+(R.dx.length?`<p><b>Conclusión</b></p><ul>${R.dx.map(a=>`<li>${coma(a)}</li>`).join('')}</ul>`:`<p>${R.normal?'Ritmo sinusal con frecuencia, PR y QRS normales, según lo que marcaste.':'Sin alteraciones en lo que has marcado.'}</p>`);
     txt=`ECG: ${R.l.filter(a=>!/paso|Atención|Arteria/.test(a[0])).map(([a,b])=>`${a}: ${b}`).join('. ')}.\nConclusión: ${R.dx.join('; ')||(R.normal?'dentro de lo normal en lo evaluado':'sin alteraciones en lo evaluado')}.`};
   f.oninput=act;f.onsubmit=e=>e.preventDefault();$('#e-cop').onclick=e=>copia(e.target,coma(txt));
   $('.limpiar').onclick=()=>{EC={};vistaECG()};$('[data-cero]',vista)?.addEventListener('click',$('.limpiar').onclick);$('.volver',vista).onclick=volver;act()}
@@ -1499,15 +1636,15 @@ const Qa=(c,s=1)=>t=>s*(gs(t,c,.036,1.25)+gs(t,c+.085,.03,-.35)+gs(t,c+.29,.06,-
 const cP=(R,pr)=>R-.04-pr+.05; // centro de la P para un PR dado
 const RIT={
  sinusal:{n:'Ritmo sinusal normal',g(){const rr=60/ra(66,94);return reg(rr,R=>[Pw(cP(R,.16)),Qn(R)])},re:0,p:0,q:0,x:'P positiva antes de cada QRS, PR constante y frecuencia de 60 a 100.',o:['bav1','union','fa']},
- taqui:{n:'Taquicardia sinusal',g(){const rr=60/ra(108,132);return reg(rr,R=>[Pw(cP(R,.14)),Qn(R,.31)])},re:0,p:0,q:0,x:'Hay P sinusal antes de cada QRS, solo que más rápido. Busque la causa: dolor, fiebre, hipovolemia, anemia, TEP.',o:['tsv','flutter','fa']},
+ taqui:{n:'Taquicardia sinusal',g(){const rr=60/ra(108,132);return reg(rr,R=>[Pw(cP(R,.14)),Qn(R,.31)])},re:0,p:0,q:0,x:'Hay P sinusal antes de cada QRS, solo que más rápido. Busca la causa: dolor, fiebre, hipovolemia, anemia, TEP.',o:['tsv','flutter','fa']},
  bradi:{n:'Bradicardia sinusal',g(){const rr=60/ra(42,54);return reg(rr,R=>[Pw(cP(R,.17)),Qn(R,.42)])},re:0,p:0,q:0,x:'P sinusal antes de cada QRS con frecuencia menor de 60. Normal en deportistas; también por betabloqueadores o hipotiroidismo.',o:['union','bavc','mobitz2']},
- fa:{n:'Fibrilación auricular',g(){let t=ra(.15,.4),R=[],w=[];while(t<SEG){R.push(t);t+=ra(.42,.98)}const h=[...Array(6)].map(()=>[ra(5,9),ra(0,6.3),ra(.012,.03)]);w=R.map(x=>Qn(x,.34));w.push(t=>h.reduce((s,[f,a,b])=>s+b*Math.sin(6.283*f*t+a),0));return{R,w}},re:2,p:1,q:0,x:'Irregular sin ningún patrón y sin P: solo ondulación de la línea de base. Calcule CHA₂DS₂-VASc.',o:['flutter','extra','mobitz1']},
+ fa:{n:'Fibrilación auricular',g(){let t=ra(.15,.4),R=[],w=[];while(t<SEG){R.push(t);t+=ra(.42,.98)}const h=[...Array(6)].map(()=>[ra(5,9),ra(0,6.3),ra(.012,.03)]);w=R.map(x=>Qn(x,.34));w.push(t=>h.reduce((s,[f,a,b])=>s+b*Math.sin(6.283*f*t+a),0));return{R,w}},re:2,p:1,q:0,x:'Irregular sin ningún patrón y sin P: solo ondulación de la línea de base. Calcula CHA₂DS₂-VASc.',o:['flutter','extra','mobitz1']},
  flutter:{n:'Flutter auricular con conducción 4:1',g(){const T=60/ra(284,316),f=ra(0,T),d=R=>t=>{const u=(((t-f)%T)+T)%T/T;return .24*(u<.72?.5-u/.72:-.5+(u-.72)/.28)};const R=[];let t=f+T*.45+ (ra(0,1)<.5?T:0);while(t<SEG){if(t>.1)R.push(t);t+=4*T}return{R,w:[d(),...R.map(x=>t=>gs(t,x-.026,.008,-.1)+gs(t,x,.011,1.1)+gs(t,x+.028,.009,-.22))]}},re:0,p:2,q:0,x:'Ondas en sierra cerca de 300 por minuto, sin línea de base plana, y un QRS cada cuatro. Con conducción 2:1 la frecuencia es cercana a 150.',o:['fa','sinusal','bavc']},
  tsv:{n:'Taquicardia supraventricular',g(){const rr=60/ra(168,198);return reg(rr,R=>[Qn(R,.25)])},re:0,p:1,q:0,x:'Muy rápida, regular, de QRS angosto y sin P visible. Suele ser reentrada en el nodo AV.',o:['taqui','tv','fa']},
  tv:{n:'Taquicardia ventricular monomórfica',g(){const rr=60/ra(152,188);return reg(rr,R=>[t=>gs(t,R,.052,1.25)+gs(t,R+.16,.055,-.75)])},re:0,p:1,q:1,x:'Taquicardia regular de QRS ancho: es ventricular hasta demostrar lo contrario. Lo primero es ver si hay pulso.',o:['tsv','torsades','fv']},
- torsades:{n:'Torsades de pointes',g(){const f=ra(3.6,4.2),a=ra(0,6.3),b=ra(.28,.36);return{R:null,w:[t=>1.25*Math.sin(6.283*f*t)*Math.sin(6.283*b*t+a)+.2*Math.cos(6.283*f*t)]}},esp:1,x:'El QRS ancho gira alrededor de la línea de base, con amplitud que crece y decrece. Se asocia a QT largo: magnesio, y corrija potasio y fármacos.',o:['tv','fv','flutter']},
+ torsades:{n:'Torsades de pointes',g(){const f=ra(3.6,4.2),a=ra(0,6.3),b=ra(.28,.36);return{R:null,w:[t=>1.25*Math.sin(6.283*f*t)*Math.sin(6.283*b*t+a)+.2*Math.cos(6.283*f*t)]}},esp:1,x:'El QRS ancho gira alrededor de la línea de base, con amplitud que crece y decrece. Se asocia a QT largo: magnesio, y corrige potasio y fármacos.',o:['tv','fv','flutter']},
  fv:{n:'Fibrilación ventricular',g(){const h=[...Array(9)].map(()=>[ra(2.5,8),ra(0,6.3),ra(.08,.2)]);return{R:null,w:[t=>h.reduce((s,[f,a,b])=>s+b*Math.sin(6.283*f*t+a),0)]}},esp:1,x:'Ondas caóticas sin QRS. No hay pulso: es paro, con RCP y desfibrilación inmediata.',o:['torsades','asistolia','fa']},
- asistolia:{n:'Asistolia',g(){const a=ra(0,6);return{R:null,w:[t=>.025*Math.sin(.9*t+a)+.012*Math.sin(2.3*t)]}},esp:1,x:'Sin actividad eléctrica. Confirme en otra derivación y revise cables y ganancia. Es paro: RCP; no se desfibrila.',o:['fv','bavc','bradi']},
+ asistolia:{n:'Asistolia',g(){const a=ra(0,6);return{R:null,w:[t=>.025*Math.sin(.9*t+a)+.012*Math.sin(2.3*t)]}},esp:1,x:'Sin actividad eléctrica. Confirma en otra derivación y revisa cables y ganancia. Es paro: RCP; no se desfibrila.',o:['fv','bavc','bradi']},
  bav1:{n:'Bloqueo AV de primer grado',g(){const rr=60/ra(66,82),pr=ra(.27,.33);return reg(rr,R=>[Pw(cP(R,pr)),Qn(R)])},re:0,p:0,q:0,x:'Todas las P conducen, pero el PR mide más de 200 ms: más de un cuadro grande.',o:['sinusal','mobitz1','mobitz2']},
  mobitz1:{n:'Mobitz I (Wenckebach)',g(){const pp=60/ra(88,95),PR=[.17,.27,.34],w=[],R=[];let k=az(0,3);for(let p=ra(.12,.35);p<SEG+.3;p+=pp,k++){w.push(Pw(p));const i=k%4;if(i<3){const x=p-.05+PR[i]+.04;R.push(x);w.push(Qn(x,.35))}}return{R:R.filter(x=>x<SEG),w}},re:1,p:3,q:0,x:'El PR se alarga latido a latido hasta que una P no conduce, y vuelve a empezar. Suele ser benigno.',o:['mobitz2','bavc','fa']},
  mobitz2:{n:'Mobitz II',g(){const pp=60/ra(88,95),w=[],R=[];let k=az(0,3);for(let p=ra(.12,.35);p<SEG+.3;p+=pp,k++){w.push(Pw(p));if(k%4<3){const x=p-.05+.17+.04;R.push(x);w.push(Qn(x,.35))}}return{R:R.filter(x=>x<SEG),w}},re:1,p:4,q:0,x:'El PR es siempre igual y de pronto una P no conduce. Riesgo de bloqueo completo: valorar marcapasos.',o:['mobitz1','bav1','bavc']},
@@ -1525,20 +1662,20 @@ function nuevoRitmo(id){
   if(!kBolsa.length)kBolsa=mezcla(Object.keys(RIT));id=id||kBolsa.pop();const c=RIT[id];let g,fc;
   for(let i=0;i<300;i++){g=c.g();if(!g.R)break;fc=g.R.length*10;if(fc!=60&&fc!=100&&(!g.rr||(fc<60)==(60/g.rr<60)&&(fc>100)==(60/g.rr>100)))break}
   const q=[];
-  if(c.esp)q.push({q:'¿Se distinguen complejos QRS normales?',o:['Sí','No'],s:1,x:'No hay QRS organizados y angostos como los habituales. Revise de inmediato si el paciente responde y tiene pulso.',a:'Busque picos angostos que se repitan.'});
+  if(c.esp)q.push({q:'¿Se distinguen complejos QRS normales?',o:['Sí','No'],s:1,x:'No hay QRS organizados y angostos como los habituales. Revisa de inmediato si el paciente responde y tiene pulso.',a:'Busca picos angostos que se repitan.'});
   else{
-    q.push({q:'¿Cómo es la frecuencia ventricular?',o:['Menos de 60','60 a 100','Más de 100'],s:fc<60?0:fc>100?2:1,x:`Hay ${g.R.length} QRS en 6 segundos: ${g.R.length} × 10 = cerca de ${fc} por minuto.`,a:'El trazo dura 6 segundos: cuente los QRS y multiplique por 10.'});
-    q.push({q:'¿Es regular?',o:['Sí, regular','No, pero hay un patrón o latidos aislados','No, sin ningún patrón'],s:c.re,x:['La distancia entre las R es siempre igual.','La irregularidad sigue un patrón o se debe a latidos aislados.','Ninguna distancia entre las R se repite.'][c.re],a:'Compare varias distancias R-R con el borde de un papel.'});
+    q.push({q:'¿Cómo es la frecuencia ventricular?',o:['Menos de 60','60 a 100','Más de 100'],s:fc<60?0:fc>100?2:1,x:`Hay ${g.R.length} QRS en 6 segundos: ${g.R.length} × 10 = cerca de ${fc} por minuto.`,a:'El trazo dura 6 segundos: cuenta los QRS y multiplica por 10.'});
+    q.push({q:'¿Es regular?',o:['Sí, regular','No, pero hay un patrón o latidos aislados','No, sin ningún patrón'],s:c.re,x:['La distancia entre las R es siempre igual.','La irregularidad sigue un patrón o se debe a latidos aislados.','Ninguna distancia entre las R se repite.'][c.re],a:'Compara varias distancias R-R con el borde de un papel.'});
     const P=['Una P antes de cada QRS'+(id=='extra'?' normal':''),'No hay ondas P claras','Ondas en sierra','P que no conduce, con PR que se alarga','P que no conduce, con PR constante','P y QRS sin relación'];
-    q.push({q:'¿Qué pasa con las ondas P?',o:P,s:c.p,x:P[c.p]+'.',a:'Busque una onda pequeña y redondeada antes de cada QRS. Mida si el PR cambia.'});
+    q.push({q:'¿Qué pasa con las ondas P?',o:P,s:c.p,x:P[c.p]+'.',a:'Busca una onda pequeña y redondeada antes de cada QRS. Mide si el PR cambia.'});
     q.push({q:'¿Cómo es el QRS?',o:['Angosto','Ancho','Angosto, con algunos anchos'],s:c.q,x:['Mide menos de 3 cuadros pequeños (120 ms).','Mide 3 cuadros pequeños (120 ms) o más.','Los latidos sinusales son angostos y los prematuros, anchos.'][c.q],a:'Ancho: 3 cuadros pequeños o más.'})}
-  const o=mezcla([id,...c.o]);q.push({q:'¿Cuál es el ritmo?',o:o.map(x=>RIT[x].n),s:o.indexOf(id),x:c.x,a:'Junte lo anterior: frecuencia, regularidad, P y QRS.'});
+  const o=mezcla([id,...c.o]);q.push({q:'¿Cuál es el ritmo?',o:o.map(x=>RIT[x].n),s:o.indexOf(id),x:c.x,a:'Junta lo anterior: frecuencia, regularidad, P y QRS.'});
   K={id,c,q,n:0,r:[],svg:trazo(g),fc,g}}
 function vistaRitmos(){
-  document.title='Práctica de ritmos | Ronda';if(!K)nuevoRitmo();const{q,n,r:rs,c}=K,fin=n>=q.length,x0=$('.papel',vista)?.scrollLeft||0;
-  vista.innerHTML=`<div class="barra"><button class="volver">‹ Volver</button><span class="hueco"></span><button class="limpiar" id="k-otro">Otro trazo</button></div><div class="papel" tabindex="0" aria-label="Trazo, deslice hacia los lados">${K.svg}</div><div class="desliza"><main class="cuerpo"><h1>Práctica de ritmos</h1><p class="desc">DII, 6 segundos, 25 mm/s. Deslice el trazo para verlo completo.</p>
+  document.title='Práctica de ritmos | MedBolsillo';if(!K)nuevoRitmo();const{q,n,r:rs,c}=K,fin=n>=q.length,x0=$('.papel',vista)?.scrollLeft||0;
+  vista.innerHTML=`<div class="barra"><button class="volver">‹ Volver</button><span class="hueco"></span><button class="limpiar" id="k-otro">Otro trazo</button></div><div class="papel" tabindex="0" aria-label="Trazo, desliza hacia los lados">${K.svg}</div><div class="desliza"><main class="cuerpo"><h1>Práctica de ritmos</h1><p class="desc">DII, 6 segundos, 25 mm/s. Desliza el trazo para verlo completo.</p>
   ${q.slice(0,Math.min(n+1,q.length)).map((x,i)=>{const s=rs[i];return`<section class="preg"><h2>${i+1}. ${x.q}</h2>${s==null?`<div class="ops">${x.o.map((o,j)=>`<button type="button" data-r="${j}">${o}</button>`).join('')}</div><details><summary>Ver una pista</summary><div class="den"><p>${x.a}</p></div></details>`:`<p class="${s==x.s?'bien':'errado'}">${s==x.s?'Correcto: '+x.o[x.s]:`No es «${x.o[s]}». La respuesta es: ${x.o[x.s]}`}.</p>${i<q.length-1?`<p>${x.x}</p>`:''}`}</section>`}).join('')}
-  ${fin?`<section class="dx" style="--c:var(--tinta)"><p>Ritmo</p><p class="t">${c.n}</p><p>${c.x}</p></section><p class="guia">Respondió bien ${rs.filter((x,i)=>x==q[i].s).length} de ${q.length}. Trazos resueltos sin errores: ${kMar.bien} de ${kMar.total}.</p><button class="grande" id="k-sig">Siguiente trazo</button>`:''}
+  ${fin?`<section class="dx" style="--c:var(--tinta)"><p>Ritmo</p><p class="t">${c.n}</p><p>${c.x}</p></section><p class="guia">Respondiste bien ${rs.filter((x,i)=>x==q[i].s).length} de ${q.length}. Trazos resueltos sin errores: ${kMar.bien} de ${kMar.total}.</p><button class="grande" id="k-sig">Siguiente trazo</button>`:''}
   <p class="guia">Trazos dibujados por la app para estudiar. Los reales tienen artefactos y más variación.</p></main></div>`;
   const pa=$('.papel',vista);pa.scrollLeft=x0;$('.volver',vista).onclick=volver;
   const otro=()=>{nuevoRitmo();$('.papel',vista).scrollLeft=0;vistaRitmos()};$('#k-otro').onclick=otro;if($('#k-sig'))$('#k-sig').onclick=otro;
@@ -1551,7 +1688,7 @@ addEventListener('hashchange',ruta);ruta();
 
 /* ---------- Espacio para una marca flotante del hosting ("Powered by") ----------
    Si el servicio agrega una abajo a la derecha, la app sube para no quedar tapada.
-   Para fijar el espacio a mano, ponga un número de píxeles en lugar de null. */
+   Para fijar el espacio a mano, pon un número de píxeles en lugar de null. */
 const ESPACIO_MARCA=null;
 let tMarca;
 function mideMarca(){
